@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papo5 — Conexões Reais em 5 Minutos</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-2: #202634;
+      --primary: #ff5a36;
+      --primary-hover: #e04826;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2d3548;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .pill.gold {
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #2a3244;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .checkbox-row input {
+      margin-top: 3px;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--success);
+      color: #86efac;
+      display: block;
+    }
+
+    .grid-plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .plan-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plan-card.unlocked {
+      border-color: var(--success);
+    }
+
+    .plan-card.vip {
+      border-color: var(--gold);
+    }
+
+    .plan-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .plan-card.vip .plan-tag {
+      color: var(--gold);
+    }
+
+    .plan-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .plan-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      text-align: center;
+    }
+
+    /* Sala de Papo 5 Minutos */
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .timer-box {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icebreaker {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .chat-box {
+      height: 290px;
+      overflow-y: auto;
+      background: #12151e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .msg.other {
+      align-self: flex-start;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .msg.system {
+      align-self: center;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">PAPO 5</div>
+        <div class="brand-sub">Conexões reais em 5 minutos</div>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
+        <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
+        <button id="btnLogout" class="btn btn-secondary btn-sm">Sair</button>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="alert"></div>
+
+    <!-- TELA DE ACESSO (LOGIN / CADASTRO) -->
+    <section id="authSection" class="card">
+      <h1>Bem-vindo ao Papo5</h1>
+      <p>Conversas reais, objetivas e sem enrolação. Crie sua conta ou entre para acessar a sala de 5 minutos e seu Passaporte de Conexões.</p>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Entrar</button>
+        <button id="tabRegister" class="tab-btn" type="button">Criar Conta (+18)</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">E-mail (use o mesmo e-mail das compras na Kiwify)</label>
+          <input type="email" id="loginEmail" required placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Senha</label>
+          <input type="password" id="loginPass" required placeholder="Sua senha" />
+        </div>
+        <button type="submit" class="btn">Entrar no Papo5</button>
+      </form>
+
+      <!-- Form Cadastro -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">Como quer ser chamado(a)?</label>
+          <input type="text" id="regName" required placeholder="Seu nome ou apelido" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">E-mail (use o mesmo e-mail da Kiwify para liberar seus selos automaticamente)</label>
+          <input type="email" id="regEmail" required placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="form-group">
+          <label for="regAge">Sua idade (mínimo 18 anos)</label>
+          <input type="number" id="regAge" min="18" max="120" required placeholder="Ex: 28" />
+        </div>
+        <div class="form-group">
+          <label for="regPass">Crie uma senha (mínimo 6 caracteres)</label>
+          <input type="password" id="regPass" minlength="6" required placeholder="******" />
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="regAgeCheck" required />
+          <label for="regAgeCheck">Declaro ter 18 anos ou mais.</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="regLgpdCheck" required />
+          <label for="regLgpdCheck">Concordo com os Termos de Uso e Política de Privacidade (LGPD).</label>
+        </div>
+        <button type="submit" class="btn">Criar minha conta gratuita</button>
+      </form>
+    </section>
+
+    <!-- PAINEL PRINCIPAL LOGADO -->
+    <main id="appSection" class="hidden">
+      <!-- Resumo do Passaporte & Sala -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 id="welcomeTitle">Olá!</h2>
+            <p id="passportSummary" style="margin-bottom:0;">Carregando seu Passaporte Papo5...</p>
+          </div>
+          <button id="btnStartChat" class="btn">Iniciar Papo de 5 Minutos</button>
+        </div>
+      </section>
+
+      <!-- Sala de Conversa de 5 Minutos -->
+      <section id="chatSection" class="card hidden">
+        <div class="chat-header">
+          <div>
+            <strong>Sala Rápida — Papo5</strong>
+            <div style="font-size:0.82rem; color:var(--muted);" id="chatRoomStatus">Em andamento</div>
+          </div>
+          <div class="timer-box" id="timerDisplay">05:00</div>
+          <button id="btnEndChat" class="btn btn-secondary btn-sm" type="button">Encerrar</button>
+        </div>
+
+        <div class="icebreaker" id="icebreakerBox">
+          <strong>Quebra-gelo sugerido:</strong> Qual foi a conversa mais marcante que você teve este ano?
+        </div>
+
+        <div class="chat-box" id="chatMessages"></div>
+
+        <form id="chatForm" class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Digite sua mensagem..." autocomplete="off" />
+          <button type="submit" class="btn">Enviar</button>
+        </form>
+      </section>
+
+      <!-- Passaporte & Selos Kiwify -->
+      <section class="card">
+        <h2>Passaporte de Conexões & Clube Fidelidade</h2>
+        <p>Desbloqueie novos níveis de destaque e recursos exclusivos. Assim que o pagamento for confirmado na Kiwify com o e-mail <strong id="userEmailDisplay"></strong>, seu selo é liberado automaticamente aqui.</p>
+
+        <div class="grid-plans">
+          <!-- Nível 1 -->
+          <div id="cardNivel1" class="plan-card">
+            <div>
+              <div class="plan-tag">Nível 1</div>
+              <div class="plan-title">Selo Quebra-Gelo</div>
+              <div class="plan-desc">Destaque inicial no perfil, prioridade na fila de conexão rápida e acesso aos temas quebra-gelo exclusivos.</div>
+            </div>
+            <div id="actionNivel1"></div>
+          </div>
+
+          <!-- Nível 2 -->
+          <div id="cardNivel2" class="plan-card">
+            <div>
+              <div class="plan-tag">Nível 2</div>
+              <div class="plan-title">Selo Bom de Papo</div>
+              <div class="plan-desc">Selo verificado de afinidade, filtros avançados de conversa e opção de estender o papo quando houver interesse mútuo.</div>
+            </div>
+            <div id="actionNivel2"></div>
+          </div>
+
+          <!-- Nível 3 -->
+          <div id="cardNivel3" class="plan-card">
+            <div>
+              <div class="plan-tag">Nível 3</div>
+              <div class="plan-title">Selo Conexão Real</div>
+              <div class="plan-desc">Nível máximo do Passaporte Papo5: visibilidade máxima, convites diretos e acesso completo a todas as salas temáticas.</div>
+            </div>
+            <div id="actionNivel3"></div>
+          </div>
+
+          <!-- Clube Fidelidade -->
+          <div id="cardFidelidade" class="plan-card vip">
+            <div>
+              <div class="plan-tag">Assinatura Mensal</div>
+              <div class="plan-title">Clube Fidelidade Papo5</div>
+              <div class="plan-desc">Acesso contínuo VIP, contador de meses de fidelidade no perfil e benefícios mensais exclusivos.</div>
+            </div>
+            <div id="actionFidelidade"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase SDKs (Compat v10 para funcionamento direto em arquivo único) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO FIREBASE (PROJETO PAPO-5)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbacT1r_bgEu8424h9nPnyVpInjqajbwQ",
+      authDomain: "papo-5.firebaseapp.com",
+      projectId: "papo-5",
+      storageBucket: "papo-5.firebasestorage.app",
+      messagingSenderId: "656757945921",
+      appId: "1:656757945921:web:7e622022e4c35afd63b8c0"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // =========================================================================
+    // 2. LINKS OFICIAIS DE CHECKOUT KIWIFY (PAPO5)
+    // =========================================================================
+    const KIWIFY_LINKS = {
+      nivel1: "https://pay.kiwify.com.br/bXEKKBk",      // Selo Quebra-Gelo (Nível 1)
+      nivel2: "https://pay.kiwify.com.br/AV6KAkj",      // Selo Bom de Papo (Nível 2)
+      nivel3: "https://pay.kiwify.com.br/IKSbGi9",      // Selo Conexão Real (Nível 3)
+      fidelidade: "https://pay.kiwify.com.br/uOdficX"   // Assinatura Mensal Clube Fidelidade
+    };
+
+    // =========================================================================
+    // 3. ELEMENTOS DE INTERFACE E ESTADO
+    // =========================================================================
+    const globalAlert = document.getElementById("globalAlert");
+    const authSection = document.getElementById("authSection");
+    const appSection = document.getElementById("appSection");
+    const userBar = document.getElementById("userBar");
+
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    let currentUserDocRef = null;
+    let unsubscribeUserSnapshot = null;
+    let chatTimerInterval = null;
+    let secondsRemaining = 300; // 5 minutos
+
+    const QUEBRA_GELOS = [
+      "Se você pudesse viajar amanhã para qualquer lugar sem gastar nada, para onde iria?",
+      "Qual hábito simples mudou seu dia a dia para melhor nos últimos meses?",
+      "Você prefere uma conversa profunda tomando café ou um passeio ao ar livre?",
+      "Qual filme, livro ou música você sempre recomenda quando quer conhecer alguém de verdade?",
+      "O que não pode faltar em uma boa conversa de 5 minutos para você?"
+    ];
+
+    function showAlert(msg, type = "error") {
+      globalAlert.textContent = msg;
+      globalAlert.className = "alert " + type;
+      setTimeout(() => {
+        globalAlert.className = "alert";
+      }, 6000);
+    }
+
+    // Alternar abas Entrar / Criar Conta
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    });
+
+    // =========================================================================
+    // 4. AUTENTICAÇÃO (LOGIN E CADASTRO)
+    // =========================================================================
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        showAlert("Não foi possível entrar: verifique seu e-mail e senha. (" + err.message + ")");
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const idade = parseInt(document.getElementById("regAge").value, 10);
+      const pass = document.getElementById("regPass").value;
+      const ageOk = document.getElementById("regAgeCheck").checked;
+      const lgpdOk = document.getElementById("regLgpdCheck").checked;
+
+      if (idade < 18 || !ageOk) {
+        showAlert("O acesso ao Papo5 é exclusivo para maiores de 18 anos.");
+        return;
+      }
+      if (!lgpdOk) {
+        showAlert("É necessário concordar com os Termos de Uso e LGPD.");
+        return;
+      }
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: nome });
+
+        // Cria documento na coleção 'users' no formato compatível com o Webhook Kiwify
+        await db.collection("users").doc(cred.user.uid).set({
+          nome: nome,
+          email: email,
+          idade: idade,
+          lgpdAceito: true,
+          nivelPassaporte: 0,
+          assinaturaAtiva: false,
+          mesesAssinatura: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        showAlert("Conta criada com sucesso! Bem-vindo(a) ao Papo5.", "success");
+      } catch (err) {
+        showAlert("Erro ao criar conta: " + err.message);
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      auth.signOut();
+    });
+
+    // =========================================================================
+    // 5. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (WEBHOOK KIWIFY)
+    // =========================================================================
+    auth.onAuthStateChanged(async (user) => {
+      if (unsubscribeUserSnapshot) {
+        unsubscribeUserSnapshot();
+        unsubscribeUserSnapshot = null;
+      }
+
+      if (!user) {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userBar.classList.add("hidden");
+        return;
+      }
+
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      userBar.classList.remove("hidden");
+
+      const emailLower = (user.email || "").trim().toLowerCase();
+      document.getElementById("userEmailDisplay").textContent = emailLower;
+      document.getElementById("welcomeTitle").textContent =
+        "Olá, " + (user.displayName || emailLower.split("@")[0]) + "!";
+
+      // Procura documento pelo e-mail (para aproveitar eventual documento criado antes, como o de teste)
+      const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
+
+      if (!querySnap.empty) {
+        currentUserDocRef = querySnap.docs[0].ref;
+      } else {
+        currentUserDocRef = db.collection("users").doc(user.uid);
+        await currentUserDocRef.set({
+          nome: user.displayName || emailLower.split("@")[0],
+          email: emailLower,
+          idade: 18,
+          lgpdAceito: true,
+          nivelPassaporte: 0,
+          assinaturaAtiva: false,
+          mesesAssinatura: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      // Escuta em tempo real qualquer atualização gravada pelo Apps Script (Webhook Kiwify)
+      unsubscribeUserSnapshot = currentUserDocRef.onSnapshot((docSnap) => {
+        if (!docSnap.exists) return;
+        const data = docSnap.data();
+        renderUserPassport(data, emailLower);
+      });
+    });
+
+    function buildCheckoutUrl(baseUrl, email) {
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      return baseUrl + sep + "email=" + encodeURIComponent(email);
+    }
+
+    function renderUserPassport(data, email) {
+      const nivel = Number(data.nivelPassaporte || 0);
+      const ativa = Boolean(data.assinaturaAtiva);
+      const meses = Number(data.mesesAssinatura || 0);
+
+      const nomesNiveis = {
+        0: "Explorador (Nível 0)",
+        1: "Selo Quebra-Gelo (Nível 1)",
+        2: "Selo Bom de Papo (Nível 2)",
+        3: "Selo Conexão Real (Nível 3)"
+      };
+
+      const nomeAtual = nomesNiveis[nivel] || ("Passaporte Nível " + nivel);
+      document.getElementById("badgeNivel").textContent = nomeAtual;
+
+      const badgeClube = document.getElementById("badgeClube");
+      if (ativa) {
+        badgeClube.classList.remove("hidden");
+        badgeClube.textContent = "★ Clube Fidelidade (" + (meses || 1) + " mês/meses)";
+      } else {
+        badgeClube.classList.add("hidden");
+      }
+
+      document.getElementById("passportSummary").textContent =
+        "Status atual: " + nomeAtual + (ativa ? " • Assinatura Clube Fidelidade Ativa." : " • Plano gratuito ativo.");
+
+      // Atualiza botões dos 3 Selos
+      updateSeloCard("cardNivel1", "actionNivel1", nivel >= 1, "Adquirir Selo Quebra-Gelo", buildCheckoutUrl(KIWIFY_LINKS.nivel1, email));
+      updateSeloCard("cardNivel2", "actionNivel2", nivel >= 2, "Adquirir Selo Bom de Papo", buildCheckoutUrl(KIWIFY_LINKS.nivel2, email));
+      updateSeloCard("cardNivel3", "actionNivel3", nivel >= 3, "Adquirir Selo Conexão Real", buildCheckoutUrl(KIWIFY_LINKS.nivel3, email));
+
+      // Atualiza card da Assinatura Mensal Clube Fidelidade
+      const cardFid = document.getElementById("cardFidelidade");
+      const actionFid = document.getElementById("actionFidelidade");
+      if (ativa) {
+        cardFid.classList.add("unlocked");
+        actionFid.innerHTML = `<div class="status-badge">✓ Assinatura Ativa (${meses || 1} mês)</div>`;
+      } else {
+        cardFid.classList.remove("unlocked");
+        actionFid.innerHTML = `<a href="${buildCheckoutUrl(KIWIFY_LINKS.fidelidade, email)}" target="_blank" rel="noopener" class="btn">Assinar Clube Fidelidade</a>`;
+      }
+    }
+
+    function updateSeloCard(cardId, actionId, unlocked, buttonLabel, checkoutUrl) {
+      const card = document.getElementById(cardId);
+      const action = document.getElementById(actionId);
+      if (unlocked) {
+        card.classList.add("unlocked");
+        action.innerHTML = `<div class="status-badge">✓ Selo Desbloqueado</div>`;
+      } else {
+        card.classList.remove("unlocked");
+        action.innerHTML = `<a href="${checkoutUrl}" target="_blank" rel="noopener" class="btn">${buttonLabel}</a>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. SALA DE CONVERSA CRONOMETRADA (5 MINUTOS)
+    // =========================================================================
+    const chatSection = document.getElementById("chatSection");
+    const chatMessages = document.getElementById("chatMessages");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const chatInput = document.getElementById("chatInput");
+
+    document.getElementById("btnStartChat").addEventListener("click", () => {
+      chatSection.classList.remove("hidden");
+      chatMessages.innerHTML = "";
+      secondsRemaining = 300;
+      chatInput.disabled = false;
+
+      const tema = QUEBRA_GELOS[Math.floor(Math.random() * QUEBRA_GELOS.length)];
+      document.getElementById("icebreakerBox").innerHTML =
+        "<strong>Quebra-gelo sugerido:</strong> " + tema;
+
+      appendChatMsg("Conexão iniciada! Vocês têm 5 minutos para conversar.", "system");
+      setTimeout(() => {
+        appendChatMsg("Olá! Vi o tema quebra-gelo de hoje. O que você acha dele?", "other");
+      }, 1200);
+
+      clearInterval(chatTimerInterval);
+      updateTimerUi();
+      chatTimerInterval = setInterval(() => {
+        secondsRemaining--;
+        updateTimerUi();
+        if (secondsRemaining <= 0) {
+          clearInterval(chatTimerInterval);
+          chatInput.disabled = true;
+          document.getElementById("chatRoomStatus").textContent = "Tempo encerrado";
+          appendChatMsg("Os 5 minutos terminaram! Obrigado por participar do Papo5.", "system");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btnEndChat").addEventListener("click", () => {
+      clearInterval(chatTimerInterval);
+      chatSection.classList.add("hidden");
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text || secondsRemaining <= 0) return;
+      appendChatMsg(text, "me");
+      chatInput.value = "";
+    });
+
+    function appendChatMsg(text, type) {
+      const div = document.createElement("div");
+      div.className = "msg " + type;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function updateTimerUi() {
+      const min = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
+      const sec = String(secondsRemaining % 60).padStart(2, "0");
+      timerDisplay.textContent = min + ":" + sec;
+    }
+  </script>
+</body>
+</html>
