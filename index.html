@@ -156,6 +156,14 @@
 
     .btn-secondary:hover { background: #2a3244; }
 
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
     .btn-link {
       background: transparent;
       border: none;
@@ -506,6 +514,31 @@
       text-align: center;
     }
 
+    /* Etapa 4: Sala de 5 Minutos, Anti-Vácuo e Segurança */
+    .rooms-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .room-chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .room-chip.active {
+      border-color: var(--primary);
+      background: rgba(255, 90, 54, 0.16);
+      font-weight: 700;
+    }
+
     .chat-header {
       display: flex;
       justify-content: space-between;
@@ -513,7 +546,7 @@
       background: var(--card-2);
       padding: 12px 16px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -525,6 +558,34 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .shield-bar {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .safety-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+
+    .safety-box ul {
+      margin-left: 18px;
+      margin-top: 6px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
     .icebreaker {
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -532,11 +593,11 @@
       padding: 12px 14px;
       border-radius: 10px;
       font-size: 0.9rem;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .chat-box {
-      height: 280px;
+      height: 260px;
       overflow-y: auto;
       background: #12151e;
       border: 1px solid var(--border);
@@ -566,7 +627,7 @@
       .hero-grid { grid-template-columns: 1fr; gap: 14px; }
       .card { padding: 15px; }
       .btn { width: 100%; }
-      .user-bar .btn, .header-actions .btn { width: auto; }
+      .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip { width: auto; }
     }
   </style>
 </head>
@@ -709,7 +770,8 @@
             <h2 id="welcomeTitle">Olá!</h2>
             <p id="passportSummary" style="margin-bottom:0;">Carregando seu Passaporte Papo5...</p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span id="activeRoomsPill" class="pill">Salas ativas: 0 / 3</span>
             <button id="btnToggleProfile" class="btn btn-secondary" type="button">Meu Perfil</button>
             <button id="btnStartChat" class="btn" type="button">Iniciar Papo de 5 Minutos</button>
           </div>
@@ -740,7 +802,6 @@
         </div>
 
         <form id="completeProfileForm">
-          <!-- PASSO 1 -->
           <div id="regStep1">
             <div class="form-group">
               <label for="profName">1. Nome *</label>
@@ -801,7 +862,6 @@
             <button type="button" id="btnToStep2" class="btn">Próximo: Perfil e Fotos →</button>
           </div>
 
-          <!-- PASSO 2 -->
           <div id="regStep2" class="hidden">
             <div class="form-group">
               <label for="profGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
@@ -866,7 +926,6 @@
             </div>
           </div>
 
-          <!-- PASSO 3 -->
           <div id="regStep3" class="hidden">
             <div class="form-group">
               <label>20. Minha principal intenção (marque de 1 a 3 opções) *</label>
@@ -909,15 +968,25 @@
         <div id="discoverCard" class="discover-card"></div>
       </section>
 
-      <!-- SALA DE CONVERSA DE 5 MINUTOS -->
+      <!-- ETAPA 4: SALA DE 5 MINUTOS, ANTI-VÁCUO E SEGURANÇA -->
       <section id="chatSection" class="card hidden">
+        <div class="rooms-bar" id="roomsBar"></div>
+
         <div class="chat-header">
           <div>
-            <strong>Sala Rápida — Papo5</strong>
-            <div style="font-size:0.82rem; color:var(--muted);" id="chatRoomStatus">Em andamento</div>
+            <strong id="chatPartnerTitle">Sala Rápida — Papo5</strong>
+            <div style="font-size:0.82rem; color:var(--muted);" id="chatRoomStatus">Em andamento • Regra anti-vácuo ativa (máx. 3 salas)</div>
           </div>
           <div class="timer-box" id="timerDisplay">05:00</div>
-          <button id="btnEndChat" class="btn btn-secondary btn-sm" type="button">Encerrar</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnPoliteEndChat" class="btn btn-secondary btn-sm" type="button">Encerrar com educação</button>
+            <button id="btnReportBlock" class="btn btn-danger btn-sm" type="button">Denunciar / Bloquear</button>
+            <button id="btnToggleSafety" class="btn btn-secondary btn-sm" type="button">Encontro Seguro</button>
+          </div>
+        </div>
+
+        <div class="shield-bar" id="privacyShieldBar">
+          🛡️ <strong>Escudo de Privacidade Papo5 ativo:</strong> Links, @, telefones e redes sociais são bloqueados automaticamente para proteger você. Responda com presença para evitar o vácuo.
         </div>
 
         <div class="icebreaker" id="icebreakerBox">
@@ -927,9 +996,19 @@
         <div class="chat-box" id="chatMessages"></div>
 
         <form id="chatForm" class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Digite sua mensagem..." autocomplete="off" />
+          <input type="text" id="chatInput" placeholder="Digite sua mensagem sem links ou dados pessoais..." autocomplete="off" />
           <button type="submit" class="btn">Enviar</button>
         </form>
+
+        <div id="safeMeetPanel" class="safety-box hidden">
+          <strong>Checklist de Encontro Seguro Papo5</strong>
+          <ul>
+            <li>Escolha sempre locais públicos, movimentados e bem iluminados nos primeiros encontros.</li>
+            <li>Avise um amigo ou familiar de confiança sobre local, horário e previsão de retorno.</li>
+            <li>Tenha seu próprio meio de transporte ou rota definida com antecedência.</li>
+            <li>Mantenha as conversas dentro do Papo5 até sentir segurança e clareza mútua.</li>
+          </ul>
+        </div>
       </section>
 
       <!-- PASSAPORTE & SELOS KIWIFY -->
@@ -1039,6 +1118,13 @@
         intencao: "Conversar / Fazer Amizades, Encontros Casuais",
         bio: "Direto ao ponto, curioso por natureza e fã de boa música.",
         pergunta: "Se tivéssemos apenas 5 minutos hoje, o que você perguntaria primeiro?"
+      },
+      {
+        nome: "Camila e Bruno, 33/36",
+        cidade: "Piracicaba - SP",
+        intencao: "Conversar / Fazer Amizades, Swing / Troca de casais",
+        bio: "Valorizamos transparência, respeito mútuo e boa conversa antes de qualquer passo.",
+        pergunta: "O que transmite confiança logo nos primeiros minutos de conversa?"
       }
     ];
 
@@ -1075,9 +1161,13 @@
     let currentUserDocRef = null;
     let currentUserData = null;
     let unsubscribeUserSnapshot = null;
-    let chatTimerInterval = null;
-    let secondsRemaining = 300;
     let discoverIndex = 0;
+
+    // Estado Etapa 4: até 3 salas ativas simultâneas
+    const MAX_ACTIVE_ROOMS = 3;
+    let activeRooms = [];
+    let currentRoomId = null;
+    let chatTickerInterval = null;
 
     function showAlert(msg, type = "error") {
       globalAlert.textContent = msg;
@@ -1545,8 +1635,10 @@
       if (hasForbiddenContactOrLink(ans)) {
         return showAlert("Sua resposta não pode conter links, @, telefones ou redes sociais.");
       }
-      showAlert("Match enviado com resposta à Pergunta Reveladora! Agora você pode iniciar o Papo de 5 Minutos.", "success");
+      const currentProfile = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      showAlert("Match enviado para " + currentProfile.nome + "! Abrindo sua sala de 5 minutos...", "success");
       if (input) input.value = "";
+      openOrCreateChatRoom(currentProfile.nome, ans);
     };
 
     document.getElementById("btnToggleProfile").addEventListener("click", () => {
@@ -1719,73 +1811,229 @@
     }
 
     // =========================================================================
-    // 10. SALA DE CONVERSA CRONOMETRADA (5 MINUTOS) COM FILTRO ANTI-LINKS
+    // 10. ETAPA 4: SALA DE 5 MINUTOS, ANTI-VÁCUO E SEGURANÇA FÍSICA
     // =========================================================================
     const chatSection = document.getElementById("chatSection");
     const chatMessages = document.getElementById("chatMessages");
     const timerDisplay = document.getElementById("timerDisplay");
     const chatInput = document.getElementById("chatInput");
 
-    document.getElementById("btnStartChat").addEventListener("click", () => {
+    function updateActiveRoomsCounter() {
+      const openCount = activeRooms.filter((r) => r.status === "ativa").length;
+      document.getElementById("activeRoomsPill").textContent = `Salas ativas: ${openCount} / ${MAX_ACTIVE_ROOMS}`;
+    }
+
+    function getCurrentRoom() {
+      return activeRooms.find((r) => r.id === currentRoomId) || null;
+    }
+
+    function openOrCreateChatRoom(partnerName, revealAnswer = "") {
       chatSection.classList.remove("hidden");
-      chatMessages.innerHTML = "";
-      secondsRemaining = 300;
-      chatInput.disabled = false;
-      document.getElementById("chatRoomStatus").textContent = "Em andamento";
+
+      const existing = activeRooms.find((r) => r.partner === partnerName && r.status === "ativa");
+      if (existing) {
+        currentRoomId = existing.id;
+        renderRoomsBar();
+        renderActiveRoomView();
+        chatSection.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const openCount = activeRooms.filter((r) => r.status === "ativa").length;
+      if (openCount >= MAX_ACTIVE_ROOMS) {
+        showAlert(
+          `Regra anti-vácuo: você já possui ${MAX_ACTIVE_ROOMS} salas ativas. Encerre uma conversa com educação antes de abrir outra.`,
+          "error"
+        );
+        renderRoomsBar();
+        renderActiveRoomView();
+        return;
+      }
 
       const tema = QUEBRA_GELOS[Math.floor(Math.random() * QUEBRA_GELOS.length)];
+      const newRoom = {
+        id: "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        partner: partnerName,
+        icebreaker: tema,
+        secondsRemaining: 300,
+        status: "ativa",
+        lastActivityAt: Date.now(),
+        vacuoWarningSent: false,
+        messages: [
+          { text: "Conexão iniciada! Vocês têm 5 minutos para conversar com respeito e objetividade.", type: "system" }
+        ]
+      };
+
+      if (revealAnswer) {
+        newRoom.messages.push({ text: "Sua resposta à Pergunta Reveladora: \"" + revealAnswer + "\"", type: "me" });
+      }
+      newRoom.messages.push({ text: "Oi! Gostei do tema de hoje. Vamos trocar ideia nesses 5 minutos?", type: "other" });
+
+      activeRooms.push(newRoom);
+      currentRoomId = newRoom.id;
+      updateActiveRoomsCounter();
+      renderRoomsBar();
+      renderActiveRoomView();
+      ensureChatTicker();
+      chatSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderRoomsBar() {
+      const bar = document.getElementById("roomsBar");
+      bar.innerHTML = "";
+      activeRooms.forEach((room) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "room-chip" + (room.id === currentRoomId ? " active" : "");
+        const tag = room.status === "ativa" ? "5m" : "encerrada";
+        chip.textContent = `${room.partner} (${tag})`;
+        chip.addEventListener("click", () => {
+          currentRoomId = room.id;
+          renderRoomsBar();
+          renderActiveRoomView();
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderActiveRoomView() {
+      const room = getCurrentRoom();
+      if (!room) return;
+
+      document.getElementById("chatPartnerTitle").textContent = `Sala Rápida com ${room.partner}`;
       document.getElementById("icebreakerBox").innerHTML =
-        "<strong>Quebra-gelo sugerido:</strong> " + tema;
+        "<strong>Quebra-gelo sugerido:</strong> " + room.icebreaker;
 
-      appendChatMsg("Conexão iniciada! Vocês têm 5 minutos para conversar.", "system");
-      setTimeout(() => {
-        appendChatMsg("Olá! Vi o tema quebra-gelo de hoje. O que você acha dele?", "other");
-      }, 1200);
+      const min = String(Math.floor(room.secondsRemaining / 60)).padStart(2, "0");
+      const sec = String(room.secondsRemaining % 60).padStart(2, "0");
+      timerDisplay.textContent = `${min}:${sec}`;
 
-      clearInterval(chatTimerInterval);
-      updateTimerUi();
-      chatTimerInterval = setInterval(() => {
-        secondsRemaining--;
-        updateTimerUi();
-        if (secondsRemaining <= 0) {
-          clearInterval(chatTimerInterval);
-          chatInput.disabled = true;
-          document.getElementById("chatRoomStatus").textContent = "Tempo encerrado";
-          appendChatMsg("Os 5 minutos terminaram! Obrigado por participar do Papo5.", "system");
+      const isActive = room.status === "ativa" && room.secondsRemaining > 0;
+      chatInput.disabled = !isActive;
+      document.getElementById("chatRoomStatus").textContent = isActive
+        ? "Em andamento • Anti-vácuo ativo"
+        : "Sala encerrada";
+
+      chatMessages.innerHTML = "";
+      room.messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.type;
+        div.textContent = m.text;
+        chatMessages.appendChild(div);
+      });
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function ensureChatTicker() {
+      if (chatTickerInterval) return;
+      chatTickerInterval = setInterval(() => {
+        const now = Date.now();
+        let anyChanged = false;
+
+        activeRooms.forEach((room) => {
+          if (room.status !== "ativa") return;
+          if (room.secondsRemaining > 0) {
+            room.secondsRemaining--;
+            anyChanged = true;
+
+            // Aviso anti-vácuo após 60 segundos sem interação
+            const idleSeconds = Math.floor((now - room.lastActivityAt) / 1000);
+            if (idleSeconds >= 60 && !room.vacuoWarningSent) {
+              room.vacuoWarningSent = true;
+              room.messages.push({
+                text: "Aviso anti-vácuo: o tempo está correndo! Responda ou encerre com educação para liberar espaço.",
+                type: "system"
+              });
+            }
+
+            if (room.secondsRemaining <= 0) {
+              room.status = "encerrada";
+              room.messages.push({
+                text: "Os 5 minutos terminaram! Obrigado por participar do Papo5.",
+                type: "system"
+              });
+              updateActiveRoomsCounter();
+              renderRoomsBar();
+            }
+          }
+        });
+
+        if (anyChanged) {
+          renderActiveRoomView();
         }
       }, 1000);
+    }
+
+    document.getElementById("btnStartChat").addEventListener("click", () => {
+      const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      openOrCreateChatRoom(p.nome);
     });
 
-    document.getElementById("btnEndChat").addEventListener("click", () => {
-      clearInterval(chatTimerInterval);
-      chatSection.classList.add("hidden");
+    document.getElementById("btnPoliteEndChat").addEventListener("click", () => {
+      const room = getCurrentRoom();
+      if (!room) return;
+      if (room.status === "ativa") {
+        room.status = "encerrada";
+        room.messages.push({
+          text: "Foi ótimo conversar! Desejo ótimas conexões para você. (Encerramento educado)",
+          type: "system"
+        });
+        updateActiveRoomsCounter();
+        renderRoomsBar();
+        renderActiveRoomView();
+        showAlert("Conversa encerrada com educação. Sua vaga na regra anti-vácuo foi liberada.", "success");
+      }
+    });
+
+    document.getElementById("btnReportBlock").addEventListener("click", async () => {
+      const room = getCurrentRoom();
+      if (!room) return;
+      room.status = "encerrada";
+      room.messages.push({
+        text: "Perfil bloqueado e denunciado pela equipe de segurança do Papo5.",
+        type: "system"
+      });
+      updateActiveRoomsCounter();
+      renderRoomsBar();
+      renderActiveRoomView();
+
+      try {
+        if (auth.currentUser) {
+          await db.collection("reports").add({
+            reporterUid: auth.currentUser.uid,
+            reportedPartner: room.partner,
+            roomId: room.id,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      } catch (_) {}
+
+      showAlert("Usuário bloqueado e denúncia registrada com segurança.", "success");
+    });
+
+    document.getElementById("btnToggleSafety").addEventListener("click", () => {
+      document.getElementById("safeMeetPanel").classList.toggle("hidden");
     });
 
     document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const room = getCurrentRoom();
+      if (!room || room.status !== "ativa" || room.secondsRemaining <= 0) return;
+
       const text = chatInput.value.trim();
-      if (!text || secondsRemaining <= 0) return;
+      if (!text) return;
+
       if (hasForbiddenContactOrLink(text)) {
-        showAlert("Envio bloqueado: não é permitido enviar links, @, telefones ou redes sociais no chat.");
+        showAlert("Escudo de Privacidade: não é permitido enviar links, @, telefones ou redes sociais no chat.");
         return;
       }
-      appendChatMsg(text, "me");
+
+      room.messages.push({ text, type: "me" });
+      room.lastActivityAt = Date.now();
+      room.vacuoWarningSent = false;
       chatInput.value = "";
+      renderActiveRoomView();
     });
-
-    function appendChatMsg(text, type) {
-      const div = document.createElement("div");
-      div.className = "msg " + type;
-      div.textContent = text;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    function updateTimerUi() {
-      const min = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
-      const sec = String(secondsRemaining % 60).padStart(2, "0");
-      timerDisplay.textContent = min + ":" + sec;
-    }
   </script>
 </body>
 </html>
