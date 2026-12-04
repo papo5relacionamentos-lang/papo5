@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ff5a36" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Papo5" />
   <title>Papo5 — Conexões Reais em 5 Minutos</title>
   <style>
     :root {
@@ -94,13 +91,6 @@
       border-radius: 999px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .user-bar {
       display: flex;
       align-items: center;
@@ -167,6 +157,7 @@
       margin-bottom: 16px;
     }
 
+    /* Apresentação inicial estilo plataforma de relacionamentos */
     .hero-grid {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
@@ -206,21 +197,6 @@
       border: 1px solid var(--border);
       padding: 8px 12px;
       border-radius: 10px;
-    }
-
-    .install-row {
-      margin-top: 14px;
-    }
-
-    .install-tip {
-      margin-top: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      line-height: 1.45;
     }
 
     h1, h2, h3 {
@@ -478,8 +454,7 @@
         width: 100%;
       }
 
-      .user-bar .btn,
-      .header-actions .btn {
+      .user-bar .btn {
         width: auto;
       }
     }
@@ -493,13 +468,10 @@
         <div class="brand-sub">Conexões reais em 5 minutos</div>
         <span class="age-pill">+18 EXCLUSIVO</span>
       </div>
-      <div class="header-actions">
-        <button id="btnInstallHeader" class="btn btn-secondary btn-sm" type="button">Instalar no Celular</button>
-        <div id="userBar" class="user-bar hidden">
-          <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
-          <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
-          <button id="btnLogout" class="btn btn-secondary btn-sm">Sair</button>
-        </div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
+        <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
+        <button id="btnLogout" class="btn btn-secondary btn-sm">Sair</button>
       </div>
     </header>
 
@@ -519,10 +491,6 @@
             <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com regras claras de respeito</li>
             <li>🏆 <strong>Evolução por conquistas</strong> no seu Passaporte Papo5</li>
           </ul>
-          <div class="install-row">
-            <button id="btnInstallHero" class="btn btn-secondary" type="button">📲 Instalar no Celular</button>
-            <div id="installGuideBox" class="install-tip hidden"></div>
-          </div>
         </div>
 
         <div>
@@ -707,11 +675,6 @@
     const loginForm = document.getElementById("loginForm");
     const registerForm = document.getElementById("registerForm");
 
-    const btnInstallHeader = document.getElementById("btnInstallHeader");
-    const btnInstallHero = document.getElementById("btnInstallHero");
-    const installGuideBox = document.getElementById("installGuideBox");
-    let deferredInstallPrompt = null;
-
     let currentUserDocRef = null;
     let unsubscribeUserSnapshot = null;
     let chatTimerInterval = null;
@@ -732,40 +695,6 @@
         globalAlert.className = "alert";
       }, 6000);
     }
-
-    // Instalação no celular (PWA prompt quando disponível + instrução simples por aparelho)
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      btnInstallHeader.textContent = "Instalar App";
-      btnInstallHero.textContent = "📲 Instalar Papo5 no Celular";
-    });
-
-    async function handleInstallClick() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          showAlert("Instalação iniciada! Procure o ícone do Papo5 no seu celular.", "success");
-        }
-        return;
-      }
-
-      const ua = navigator.userAgent || "";
-      const isIos = /iPhone|iPad|iPod/i.test(ua);
-      installGuideBox.classList.remove("hidden");
-      if (isIos) {
-        installGuideBox.innerHTML =
-          "<strong>No iPhone/iPad (Safari):</strong> toque no botão de <strong>Compartilhar</strong> (quadrado com seta) e depois em <strong>Adicionar à Tela de Início</strong>.";
-      } else {
-        installGuideBox.innerHTML =
-          "<strong>No Celular:</strong> abra o menu do navegador (<strong>⋮</strong> ou <strong>⋯</strong>) e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.";
-      }
-    }
-
-    btnInstallHeader.addEventListener("click", handleInstallClick);
-    btnInstallHero.addEventListener("click", handleInstallClick);
 
     // Alternar abas Entrar / Criar Conta
     tabLogin.addEventListener("click", () => {
