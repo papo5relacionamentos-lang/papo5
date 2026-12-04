@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ff5a36" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Papo5" />
   <title>Papo5 — Conexões Reais em 5 Minutos</title>
@@ -155,6 +156,18 @@
 
     .btn-secondary:hover { background: #2a3244; }
 
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 6px 0;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
     .btn-sm {
       padding: 7px 12px;
       font-size: 0.82rem;
@@ -206,7 +219,6 @@
       margin-bottom: 8px;
     }
 
-    /* Mosaico de pessoas e casais de várias etnias na coluna esquerda */
     .mosaic-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -227,21 +239,10 @@
       padding: 10px;
     }
 
-    .mosaic-tile.warm-1 {
-      background: linear-gradient(155deg, rgba(255, 138, 92, 0.28), rgba(24, 28, 38, 0.94));
-    }
-
-    .mosaic-tile.warm-2 {
-      background: linear-gradient(155deg, rgba(56, 189, 248, 0.24), rgba(24, 28, 38, 0.94));
-    }
-
-    .mosaic-tile.warm-3 {
-      background: linear-gradient(155deg, rgba(251, 191, 36, 0.22), rgba(24, 28, 38, 0.94));
-    }
-
-    .mosaic-tile.warm-4 {
-      background: linear-gradient(155deg, rgba(244, 114, 182, 0.22), rgba(24, 28, 38, 0.94));
-    }
+    .mosaic-tile.warm-1 { background: linear-gradient(155deg, rgba(255, 138, 92, 0.28), rgba(24, 28, 38, 0.94)); }
+    .mosaic-tile.warm-2 { background: linear-gradient(155deg, rgba(56, 189, 248, 0.24), rgba(24, 28, 38, 0.94)); }
+    .mosaic-tile.warm-3 { background: linear-gradient(155deg, rgba(251, 191, 36, 0.22), rgba(24, 28, 38, 0.94)); }
+    .mosaic-tile.warm-4 { background: linear-gradient(155deg, rgba(244, 114, 182, 0.22), rgba(24, 28, 38, 0.94)); }
 
     .mosaic-art {
       width: 100%;
@@ -599,7 +600,6 @@
           <h1 class="hero-title">Encontros de verdade começam com uma conversa objetiva.</h1>
           <p>Sem joguinhos, sem enrolação e com foco em quem quer trocar ideia real em 5 minutos.</p>
 
-          <!-- Mosaico de pessoas e casais de várias etnias -->
           <div class="mosaic-grid" aria-label="Diversidade de pessoas e casais no Papo5">
             <div class="mosaic-tile warm-1">
               <svg class="mosaic-art" viewBox="0 0 180 60" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -668,7 +668,10 @@
               <label for="loginPass">Senha</label>
               <input type="password" id="loginPass" required placeholder="Sua senha" />
             </div>
-            <button type="submit" class="btn">Entrar no Papo5</button>
+            <button type="submit" id="btnSubmitLogin" class="btn">Entrar no Papo5</button>
+            <div>
+              <button type="button" id="btnResetPassword" class="btn-link">Esqueci minha senha / Redefinir senha</button>
+            </div>
           </form>
 
           <form id="registerForm" class="hidden">
@@ -740,24 +743,24 @@
           <!-- PASSO 1 -->
           <div id="regStep1">
             <div class="form-group">
-              <label for="regName">1. Nome *</label>
-              <input type="text" id="regName" placeholder="Seu nome" />
+              <label for="profName">1. Nome *</label>
+              <input type="text" id="profName" placeholder="Seu nome" />
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regBirthDate">2. Data completa de nascimento (+18) *</label>
-                <input type="date" id="regBirthDate" />
+                <label for="profBirthDate">2. Data completa de nascimento (+18) *</label>
+                <input type="date" id="profBirthDate" />
               </div>
               <div class="form-group">
                 <label>Idade calculada</label>
-                <input type="text" id="regCalculatedAge" readonly placeholder="Calcula automaticamente" />
+                <input type="text" id="profCalculatedAge" readonly placeholder="Calcula automaticamente" />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="regMainPhoto">3. Foto de perfil principal (compressão automática) *</label>
-              <input type="file" id="regMainPhoto" accept="image/*" />
+              <label for="profMainPhoto">3. Foto de perfil principal (compressão automática) *</label>
+              <input type="file" id="profMainPhoto" accept="image/*" />
               <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
                 <img id="mainPhotoPreview" class="photo-preview" alt="Prévia da foto principal" />
                 <span id="mainPhotoInfo" style="font-size:0.8rem; color:var(--muted);">Aguardando foto...</span>
@@ -776,23 +779,23 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regCity">6. Cidade *</label>
-                <input type="text" id="regCity" placeholder="Ex: Rio Claro" />
+                <label for="profCity">6. Cidade *</label>
+                <input type="text" id="profCity" placeholder="Ex: Rio Claro" />
               </div>
               <div class="form-group">
-                <label for="regState">7. Estado *</label>
-                <input type="text" id="regState" placeholder="Ex: SP" />
+                <label for="profState">7. Estado *</label>
+                <input type="text" id="profState" placeholder="Ex: SP" />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="regAgePref">8. Idades que prefiro *</label>
-              <input type="text" id="regAgePref" placeholder="Ex: 25 a 40 anos" />
+              <label for="profAgePref">8. Idades que prefiro *</label>
+              <input type="text" id="profAgePref" placeholder="Ex: 25 a 40 anos" />
             </div>
 
             <div class="form-group">
-              <label for="regBio">9. "Quem sou eu? O que realmente eu quero?" (sem links ou redes sociais) *</label>
-              <textarea id="regBio" placeholder="Escreva sobre você e o que busca com sinceridade..."></textarea>
+              <label for="profBio">9. "Quem sou eu? O que realmente eu quero?" (sem links ou redes sociais) *</label>
+              <textarea id="profBio" placeholder="Escreva sobre você e o que busca com sinceridade..."></textarea>
             </div>
 
             <button type="button" id="btnToStep2" class="btn">Próximo: Perfil e Fotos →</button>
@@ -801,34 +804,34 @@
           <!-- PASSO 2 -->
           <div id="regStep2" class="hidden">
             <div class="form-group">
-              <label for="regGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
-              <input type="file" id="regGalleryPhotos" accept="image/*" multiple />
+              <label for="profGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
+              <input type="file" id="profGalleryPhotos" accept="image/*" multiple />
               <div id="galleryInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;">0 de 3 a 10 fotos selecionadas.</div>
               <div id="galleryPreview" class="gallery-strip"></div>
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regZodiac">11. Signo *</label>
-                <input type="text" id="regZodiac" placeholder="Ex: Escorpião" />
+                <label for="profZodiac">11. Signo *</label>
+                <input type="text" id="profZodiac" placeholder="Ex: Escorpião" />
               </div>
               <div class="form-group">
-                <label for="regReligion">12. Religião *</label>
-                <input type="text" id="regReligion" placeholder="Ex: Católica / Espiritualista / Sem religião" />
+                <label for="profReligion">12. Religião *</label>
+                <input type="text" id="profReligion" placeholder="Ex: Católica / Espiritualista / Sem religião" />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="regPolitics">13. Posicionamento Político *</label>
+              <label for="profPolitics">13. Posicionamento Político *</label>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="regPolitics" placeholder="Seu posicionamento" style="flex:1; min-width:180px;" />
+                <input type="text" id="profPolitics" placeholder="Seu posicionamento" style="flex:1; min-width:180px;" />
                 <button type="button" id="btnQuickPolitics" class="btn btn-secondary btn-sm">Prefiro não comentar</button>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="regTeam">14. Time de futebol *</label>
-              <input type="text" id="regTeam" placeholder="Ex: Palmeiras, Corinthians, Não acompanho..." />
+              <label for="profTeam">14. Time de futebol *</label>
+              <input type="text" id="profTeam" placeholder="Ex: Palmeiras, Corinthians, Não acompanho..." />
             </div>
 
             <div class="form-group">
@@ -843,18 +846,18 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regWeight">17. Peso *</label>
-                <input type="text" id="regWeight" placeholder="Ex: 72 kg" />
+                <label for="profWeight">17. Peso *</label>
+                <input type="text" id="profWeight" placeholder="Ex: 72 kg" />
               </div>
               <div class="form-group">
-                <label for="regHeight">18. Altura *</label>
-                <input type="text" id="regHeight" placeholder="Ex: 1,75 m" />
+                <label for="profHeight">18. Altura *</label>
+                <input type="text" id="profHeight" placeholder="Ex: 1,75 m" />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="regBiotype">19. Prefiro parceiros (descrever biotipo) *</label>
-              <input type="text" id="regBiotype" placeholder="Ex: Atlético, mediano, curvilíneo..." />
+              <label for="profBiotype">19. Prefiro parceiros (descrever biotipo) *</label>
+              <input type="text" id="profBiotype" placeholder="Ex: Atlético, mediano, curvilíneo..." />
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -871,13 +874,13 @@
             </div>
 
             <div class="form-group">
-              <label for="regRevealQuestion">21. Minha Pergunta Reveladora (quem quiser dar Match precisará responder) *</label>
-              <input type="text" id="regRevealQuestion" placeholder="Ex: O que faz você perder a noção do tempo em uma conversa?" />
+              <label for="profRevealQuestion">21. Minha Pergunta Reveladora (quem quiser dar Match precisará responder) *</label>
+              <input type="text" id="profRevealQuestion" placeholder="Ex: O que faz você perder a noção do tempo em uma conversa?" />
             </div>
 
             <div class="checkbox-row">
-              <input type="checkbox" id="regLgpdCheck" />
-              <label for="regLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — papo5.relacionamentos@gmail.com).</label>
+              <input type="checkbox" id="profLgpdCheck" />
+              <label for="profLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — papo5.relacionamentos@gmail.com).</label>
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1080,11 +1083,709 @@
       globalAlert.textContent = msg;
       globalAlert.className = "alert " + type;
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => { globalAlert.className = "alert"; }, 6500);
+      setTimeout(() => { globalAlert.className = "alert"; }, 7000);
     }
 
     function hasForbiddenContactOrLink(text) {
       if (!text) return false;
       const lower = text.toLowerCase();
       const blockedTerms = [
-        "http://", "https://", "www.", ".com",
+        "http://", "https://", "www.", ".com", ".br", ".net", ".org", ".io",
+        "@", "insta", "instagram", "facebook", "face", "tiktok", "tik tok",
+        "telegram", "whatsapp", "wpp", "zap", "onlyfans", "privacy",
+        "me segue", "segue lá", "segue la"
+      ];
+      if (blockedTerms.some((term) => lower.includes(term))) return true;
+      const digitsOnly = lower.replace(/\D/g, "");
+      return digitsOnly.length >= 8;
+    }
+
+    function renderChoiceGroup(containerId, options, type, nameAttr, limitMax = null) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      options.forEach((opt, idx) => {
+        const label = document.createElement("label");
+        label.className = "choice-item";
+        const input = document.createElement("input");
+        input.type = type;
+        input.name = nameAttr;
+        input.value = opt;
+        input.id = `${nameAttr}_${idx}`;
+        if (type === "checkbox" && limitMax) {
+          input.addEventListener("change", () => {
+            const checked = box.querySelectorAll("input[type='checkbox']:checked");
+            if (checked.length > limitMax) {
+              input.checked = false;
+              showAlert(`Você pode escolher no máximo ${limitMax} opções.`);
+            }
+          });
+        }
+        if (containerId === "seekEthnicityChecks" && opt === "Todas as opções") {
+          input.addEventListener("change", () => {
+            if (input.checked) {
+              box.querySelectorAll("input[type='checkbox']").forEach((cb) => { cb.checked = true; });
+            }
+          });
+        }
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(opt));
+        box.appendChild(label);
+      });
+    }
+
+    renderChoiceGroup("genderRadios", GENDERS, "radio", "profGender");
+    renderChoiceGroup("seekingChecks", SEEKING_OPTIONS, "checkbox", "profSeeking");
+    renderChoiceGroup("ethnicityRadios", ETHNICITIES, "radio", "profEthnicity");
+    renderChoiceGroup("seekEthnicityChecks", SEEK_ETHNICITIES, "checkbox", "profSeekEthnicity");
+    renderChoiceGroup("intentChecks", INTENTIONS, "checkbox", "profIntent", 3);
+
+    // =========================================================================
+    // 5. INSTALAÇÃO NO CELULAR
+    // =========================================================================
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      btnInstallHeader.textContent = "Instalar App";
+      btnInstallHero.textContent = "📲 Instalar Papo5 no Celular";
+    });
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      if (!installGuideBox.classList.contains("hidden")) {
+        installGuideBox.classList.add("hidden");
+        return;
+      }
+      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      installGuideBox.classList.remove("hidden");
+      installGuideBox.innerHTML = isIos
+        ? "<strong>No iPhone/iPad (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. <button type='button' class='btn btn-secondary btn-sm' onclick=\"document.getElementById('installGuideBox').classList.add('hidden')\">Fechar</button>"
+        : "<strong>No Celular:</strong> abra o menu do navegador (<strong>⋮</strong> ou <strong>⋯</strong>) e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>. <button type='button' class='btn btn-secondary btn-sm' onclick=\"document.getElementById('installGuideBox').classList.add('hidden')\">Fechar</button>";
+    }
+
+    btnInstallHeader.addEventListener("click", handleInstallClick);
+    btnInstallHero.addEventListener("click", handleInstallClick);
+
+    // =========================================================================
+    // 6. LOGIN, REDEFINIÇÃO DE SENHA E CADASTRO RÁPIDO
+    // =========================================================================
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitLogin");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      if (!email || !pass) {
+        showAlert("Digite seu e-mail e sua senha antes de clicar em Entrar.");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        showAlert("Não foi possível entrar (" + err.code + "): verifique o e-mail e a senha digitados.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar no Papo5";
+      }
+    });
+
+    document.getElementById("btnResetPassword").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      if (!email) {
+        showAlert("Digite seu e-mail no campo acima e depois clique em 'Esqueci minha senha / Redefinir senha'.");
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showAlert("Enviamos um e-mail de redefinição de senha para " + email + ". Confira sua caixa de entrada e spam.", "success");
+      } catch (err) {
+        showAlert("Não foi possível enviar o e-mail de redefinição (" + err.code + "): " + err.message);
+      }
+    });
+
+    function calculateAgeFromDate(dateStr) {
+      if (!dateStr) return null;
+      const birth = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(birth.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("regQuickName").value.trim();
+      const birth = document.getElementById("regQuickBirth").value;
+      const idade = calculateAgeFromDate(birth);
+      const email = document.getElementById("regQuickEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regQuickPass").value;
+      const lgpdOk = document.getElementById("regQuickLgpd").checked;
+
+      if (idade === null || idade < 18) return showAlert("O acesso ao Papo5 é exclusivo para maiores de 18 anos.");
+      if (!lgpdOk) return showAlert("Marque o aceite de +18 e dos Termos de Uso / LGPD.");
+      if (hasForbiddenContactOrLink(nome)) return showAlert("Não é permitido usar links ou redes sociais no nome.");
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: nome });
+        await db.collection("users").doc(cred.user.uid).set({
+          nome,
+          email,
+          dataNascimento: birth,
+          idade,
+          lgpdAceito: true,
+          nivelPassaporte: 0,
+          assinaturaAtiva: false,
+          mesesAssinatura: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showAlert("Conta criada! Agora clique em 'Complete o seu perfil para encontrar seu par perfeito!'.", "success");
+      } catch (err) {
+        showAlert("Erro ao criar conta: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 7. EDITOR DE PERFIL EM 3 ETAPAS (21 CAMPOS)
+    // =========================================================================
+    function openProfileEditor(stepNum = 1) {
+      profileEditorSection.classList.remove("hidden");
+      goToStep(stepNum);
+      if (currentUserData) {
+        if (currentUserData.nome && !document.getElementById("profName").value) {
+          document.getElementById("profName").value = currentUserData.nome;
+        }
+        if (currentUserData.dataNascimento && !document.getElementById("profBirthDate").value) {
+          document.getElementById("profBirthDate").value = currentUserData.dataNascimento;
+          updateAgeField();
+        }
+        if (currentUserData.fotoPerfil && !mainPhotoDataUrl) {
+          mainPhotoDataUrl = currentUserData.fotoPerfil;
+          document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+          document.getElementById("mainPhotoInfo").textContent = "Foto atual carregada.";
+        }
+        if (Array.isArray(currentUserData.galeriaFotos) && currentUserData.galeriaFotos.length > 0 && galleryDataUrls.length === 0) {
+          galleryDataUrls = [...currentUserData.galeriaFotos];
+          renderGalleryThumbs();
+        }
+      }
+      profileEditorSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("btnCompleteProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnEditFromProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnCloseProfileEditor").addEventListener("click", () => {
+      profileEditorSection.classList.add("hidden");
+    });
+
+    function goToStep(stepNum) {
+      document.getElementById("regStep1").classList.toggle("hidden", stepNum !== 1);
+      document.getElementById("regStep2").classList.toggle("hidden", stepNum !== 2);
+      document.getElementById("regStep3").classList.toggle("hidden", stepNum !== 3);
+      document.getElementById("stepPill1").classList.toggle("active", stepNum === 1);
+      document.getElementById("stepPill2").classList.toggle("active", stepNum === 2);
+      document.getElementById("stepPill3").classList.toggle("active", stepNum === 3);
+    }
+
+    function updateAgeField() {
+      const age = calculateAgeFromDate(document.getElementById("profBirthDate").value);
+      const out = document.getElementById("profCalculatedAge");
+      if (age === null) out.value = "";
+      else if (age < 18) out.value = `${age} anos (bloqueado: +18 obrigatório)`;
+      else out.value = `${age} anos`;
+    }
+
+    document.getElementById("profBirthDate").addEventListener("change", updateAgeField);
+
+    function compressImageFile(file, maxWidth = 640, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderGalleryThumbs() {
+      const strip = document.getElementById("galleryPreview");
+      strip.innerHTML = "";
+      galleryDataUrls.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "photo-preview";
+        strip.appendChild(img);
+      });
+      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) comprimida(s) (mínimo 3, máximo 10).`;
+    }
+
+    document.getElementById("profMainPhoto").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        mainPhotoDataUrl = await compressImageFile(file, 640, 0.72);
+        document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+        document.getElementById("mainPhotoInfo").textContent = "Foto comprimida e pronta para o perfil.";
+      } catch {
+        showAlert("Não foi possível processar a foto principal.");
+      }
+    });
+
+    document.getElementById("profGalleryPhotos").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 10) {
+        showAlert("Selecione no máximo 10 fotos para a galeria.");
+        return;
+      }
+      galleryDataUrls = [];
+      for (const f of files) {
+        galleryDataUrls.push(await compressImageFile(f, 560, 0.68));
+      }
+      renderGalleryThumbs();
+    });
+
+    document.getElementById("btnQuickPolitics").addEventListener("click", () => {
+      document.getElementById("profPolitics").value = "Prefiro não comentar";
+    });
+
+    document.getElementById("btnToStep2").addEventListener("click", () => {
+      const nome = document.getElementById("profName").value.trim();
+      const birth = document.getElementById("profBirthDate").value;
+      const age = calculateAgeFromDate(birth);
+      const gender = document.querySelector("input[name='profGender']:checked");
+      const seeking = Array.from(document.querySelectorAll("input[name='profSeeking']:checked")).map((i) => i.value);
+      const city = document.getElementById("profCity").value.trim();
+      const state = document.getElementById("profState").value.trim();
+      const agePref = document.getElementById("profAgePref").value.trim();
+      const bio = document.getElementById("profBio").value.trim();
+
+      if (!nome || !birth || age === null) return showAlert("Preencha seu nome e sua data de nascimento.");
+      if (age < 18) return showAlert("O Papo5 é exclusivo para maiores de 18 anos.");
+      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (!gender) return showAlert("Selecione seu gênero.");
+      if (seeking.length === 0) return showAlert("Selecione pelo menos uma opção em 'Estou em busca de'.");
+      if (!city || !state || !agePref || !bio) return showAlert("Preencha cidade, estado, idades que prefere e sua biografia.");
+      if (hasForbiddenContactOrLink(bio) || hasForbiddenContactOrLink(nome)) {
+        return showAlert("Não é permitido incluir links, @, telefones ou menções a redes sociais.");
+      }
+      goToStep(2);
+    });
+
+    document.getElementById("btnBackToStep1").addEventListener("click", () => goToStep(1));
+
+    document.getElementById("btnToStep3").addEventListener("click", () => {
+      const zodiac = document.getElementById("profZodiac").value.trim();
+      const religion = document.getElementById("profReligion").value.trim();
+      const politics = document.getElementById("profPolitics").value.trim();
+      const team = document.getElementById("profTeam").value.trim();
+      const ethnicity = document.querySelector("input[name='profEthnicity']:checked");
+      const seekEth = Array.from(document.querySelectorAll("input[name='profSeekEthnicity']:checked")).map((i) => i.value);
+      const weight = document.getElementById("profWeight").value.trim();
+      const height = document.getElementById("profHeight").value.trim();
+      const biotype = document.getElementById("profBiotype").value.trim();
+
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) {
+        return showAlert("A galeria exige no mínimo 3 e no máximo 10 fotos.");
+      }
+      if (!zodiac || !religion || !politics || !team || !ethnicity || seekEth.length === 0 || !weight || !height || !biotype) {
+        return showAlert("Preencha todos os campos obrigatórios desta etapa.");
+      }
+      goToStep(3);
+    });
+
+    document.getElementById("btnBackToStep2").addEventListener("click", () => goToStep(2));
+
+    completeProfileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserDocRef) return;
+
+      const intents = Array.from(document.querySelectorAll("input[name='profIntent']:checked")).map((i) => i.value);
+      const revealQuestion = document.getElementById("profRevealQuestion").value.trim();
+      const lgpdOk = document.getElementById("profLgpdCheck").checked;
+      const birth = document.getElementById("profBirthDate").value;
+      const idade = calculateAgeFromDate(birth);
+
+      if (idade === null || idade < 18) return showAlert("A idade deve ser de 18 anos ou mais.");
+      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) return showAlert("Envie de 3 a 10 fotos na galeria.");
+      if (intents.length < 1 || intents.length > 3) return showAlert("Escolha de 1 a 3 intenções principais.");
+      if (!revealQuestion) return showAlert("Preencha sua Pergunta Reveladora.");
+      if (hasForbiddenContactOrLink(revealQuestion)) {
+        return showAlert("A Pergunta Reveladora não pode conter links, @, telefones ou redes sociais.");
+      }
+      if (!lgpdOk) return showAlert("Marque o aceite de +18 e dos Termos de Uso / LGPD.");
+
+      const nome = document.getElementById("profName").value.trim();
+      const gender = document.querySelector("input[name='profGender']:checked")?.value || "";
+      const seeking = Array.from(document.querySelectorAll("input[name='profSeeking']:checked")).map((i) => i.value);
+      const city = document.getElementById("profCity").value.trim();
+      const state = document.getElementById("profState").value.trim();
+      const agePref = document.getElementById("profAgePref").value.trim();
+      const bio = document.getElementById("profBio").value.trim();
+      const zodiac = document.getElementById("profZodiac").value.trim();
+      const religion = document.getElementById("profReligion").value.trim();
+      const politics = document.getElementById("profPolitics").value.trim();
+      const team = document.getElementById("profTeam").value.trim();
+      const ethnicity = document.querySelector("input[name='profEthnicity']:checked")?.value || "";
+      const seekEth = Array.from(document.querySelectorAll("input[name='profSeekEthnicity']:checked")).map((i) => i.value);
+      const weight = document.getElementById("profWeight").value.trim();
+      const height = document.getElementById("profHeight").value.trim();
+      const biotype = document.getElementById("profBiotype").value.trim();
+
+      if (!gender || !seeking.length || !city || !state || !agePref || !bio || !zodiac || !religion || !politics || !team || !ethnicity || !seekEth.length || !weight || !height || !biotype) {
+        return showAlert("Preencha todos os 21 campos obrigatórios antes de salvar.");
+      }
+
+      try {
+        await currentUserDocRef.set({
+          nome,
+          dataNascimento: birth,
+          idade,
+          fotoPerfil: mainPhotoDataUrl,
+          genero: gender,
+          buscaGeneros: seeking,
+          cidade: city,
+          estado: state,
+          idadesPreferidas: agePref,
+          biografia: bio,
+          galeriaFotos: galleryDataUrls,
+          signo: zodiac,
+          religiao: religion,
+          posicionamentoPolitico: politics,
+          timeFutebol: team,
+          etnia: ethnicity,
+          buscaEtnias: seekEth,
+          peso: weight,
+          altura: height,
+          biotipoPreferido: biotype,
+          intencoes: intents,
+          perguntaReveladora: revealQuestion,
+          lgpdAceito: true,
+          perfilCompleto: true,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        profileEditorSection.classList.add("hidden");
+        document.getElementById("myProfileSection").classList.remove("hidden");
+        showAlert("Perfil salvo com sucesso! Seus dados agora aparecem completos no seu perfil.", "success");
+      } catch (err) {
+        showAlert("Erro ao salvar perfil: " + err.message);
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => auth.signOut());
+
+    // =========================================================================
+    // 8. DESCOBERTA COM PERGUNTA REVELADORA & PERFIL
+    // =========================================================================
+    function renderDiscoverCard() {
+      const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      document.getElementById("discoverCard").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${p.nome}</strong>
+            <div style="font-size:0.84rem; color:var(--muted);">${p.cidade} • ${p.intencao}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="nextDiscoverProfile()">Próximo perfil →</button>
+        </div>
+        <p style="margin-top:10px; color:var(--text);">${p.bio}</p>
+        <div class="reveal-box">
+          <strong>Pergunta Reveladora:</strong> ${p.pergunta}
+        </div>
+        <div class="form-group">
+          <label for="revealAnswerInput">Sua resposta para solicitar Match *</label>
+          <input type="text" id="revealAnswerInput" placeholder="Escreva sua resposta sincera..." />
+        </div>
+        <button type="button" class="btn" onclick="submitRevealMatch()">Enviar resposta e dar Match</button>
+      `;
+    }
+
+    window.nextDiscoverProfile = function () {
+      discoverIndex++;
+      renderDiscoverCard();
+    };
+
+    window.submitRevealMatch = function () {
+      const input = document.getElementById("revealAnswerInput");
+      const ans = (input ? input.value : "").trim();
+      if (!ans) return showAlert("Responda à Pergunta Reveladora antes de dar Match.");
+      if (hasForbiddenContactOrLink(ans)) {
+        return showAlert("Sua resposta não pode conter links, @, telefones ou redes sociais.");
+      }
+      showAlert("Match enviado com resposta à Pergunta Reveladora! Agora você pode iniciar o Papo de 5 Minutos.", "success");
+      if (input) input.value = "";
+    };
+
+    document.getElementById("btnToggleProfile").addEventListener("click", () => {
+      document.getElementById("myProfileSection").classList.toggle("hidden");
+    });
+
+    function isProfileComplete(data) {
+      return Boolean(
+        data &&
+        data.nome &&
+        data.idade >= 18 &&
+        data.fotoPerfil &&
+        data.genero &&
+        Array.isArray(data.buscaGeneros) && data.buscaGeneros.length > 0 &&
+        data.cidade &&
+        data.estado &&
+        data.idadesPreferidas &&
+        data.biografia &&
+        Array.isArray(data.galeriaFotos) && data.galeriaFotos.length >= 3 &&
+        data.signo &&
+        data.religiao &&
+        data.posicionamentoPolitico &&
+        data.timeFutebol &&
+        data.etnia &&
+        Array.isArray(data.buscaEtnias) && data.buscaEtnias.length > 0 &&
+        data.peso &&
+        data.altura &&
+        data.biotipoPreferido &&
+        Array.isArray(data.intencoes) && data.intencoes.length > 0 &&
+        data.perguntaReveladora
+      );
+    }
+
+    function renderMyProfile(data) {
+      const banner = document.getElementById("completeProfileBanner");
+      banner.classList.toggle("hidden", isProfileComplete(data));
+
+      const box = document.getElementById("myProfileContent");
+      const photoHtml = data.fotoPerfil
+        ? `<div style="margin-bottom:10px;"><img src="${data.fotoPerfil}" class="photo-preview" alt="Foto do perfil" /></div>`
+        : "";
+      const itens = [
+        `<strong>Nome:</strong> ${data.nome || "-"}`,
+        `<strong>Idade:</strong> ${data.idade || "-"} anos`,
+        `<strong>Gênero:</strong> ${data.genero || "-"}`,
+        `<strong>Busca:</strong> ${(data.buscaGeneros || []).join(", ") || "-"}`,
+        `<strong>Local:</strong> ${data.cidade || "-"} - ${data.estado || "-"}`,
+        `<strong>Idades preferidas:</strong> ${data.idadesPreferidas || "-"}`,
+        `<strong>Biografia:</strong> ${data.biografia || "-"}`,
+        `<strong>Fotos na galeria:</strong> ${(data.galeriaFotos || []).length}`,
+        `<strong>Signo / Religião:</strong> ${data.signo || "-"} / ${data.religiao || "-"}`,
+        `<strong>Política / Time:</strong> ${data.posicionamentoPolitico || "-"} / ${data.timeFutebol || "-"}`,
+        `<strong>Etnia / Busca etnia:</strong> ${data.etnia || "-"} / ${(data.buscaEtnias || []).join(", ") || "-"}`,
+        `<strong>Peso / Altura / Biotipo:</strong> ${data.peso || "-"} / ${data.altura || "-"} / ${data.biotipoPreferido || "-"}`,
+        `<strong>Intenções:</strong> ${(data.intencoes || []).join(", ") || "-"}`,
+        `<strong>Pergunta Reveladora:</strong> ${data.perguntaReveladora || "-"}`
+      ];
+      box.innerHTML = photoHtml + itens.map((line) => `<div style="margin-bottom:6px;">${line}</div>`).join("");
+    }
+
+    // =========================================================================
+    // 9. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (WEBHOOK KIWIFY)
+    // =========================================================================
+    auth.onAuthStateChanged(async (user) => {
+      if (unsubscribeUserSnapshot) {
+        unsubscribeUserSnapshot();
+        unsubscribeUserSnapshot = null;
+      }
+
+      if (!user) {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userBar.classList.add("hidden");
+        return;
+      }
+
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      userBar.classList.remove("hidden");
+      renderDiscoverCard();
+
+      const emailLower = (user.email || "").trim().toLowerCase();
+      document.getElementById("userEmailDisplay").textContent = emailLower;
+      document.getElementById("welcomeTitle").textContent =
+        "Olá, " + (user.displayName || emailLower.split("@")[0]) + "!";
+
+      const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
+
+      if (!querySnap.empty) {
+        currentUserDocRef = querySnap.docs[0].ref;
+      } else {
+        currentUserDocRef = db.collection("users").doc(user.uid);
+        await currentUserDocRef.set({
+          nome: user.displayName || emailLower.split("@")[0],
+          email: emailLower,
+          idade: 18,
+          lgpdAceito: true,
+          nivelPassaporte: 0,
+          assinaturaAtiva: false,
+          mesesAssinatura: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      unsubscribeUserSnapshot = currentUserDocRef.onSnapshot((docSnap) => {
+        if (!docSnap.exists) return;
+        const data = docSnap.data();
+        currentUserData = data;
+        renderUserPassport(data, emailLower);
+        renderMyProfile(data);
+      });
+    });
+
+    function buildCheckoutUrl(baseUrl, email) {
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      return baseUrl + sep + "email=" + encodeURIComponent(email);
+    }
+
+    function renderUserPassport(data, email) {
+      const nivel = Number(data.nivelPassaporte || 0);
+      const ativa = Boolean(data.assinaturaAtiva);
+      const meses = Number(data.mesesAssinatura || 0);
+
+      const nomesNiveis = {
+        0: "Explorador (Nível 0)",
+        1: "Selo Quebra-Gelo (Nível 1)",
+        2: "Selo Bom de Papo (Nível 2)",
+        3: "Selo Conexão Real (Nível 3)"
+      };
+
+      const nomeAtual = nomesNiveis[nivel] || ("Passaporte Nível " + nivel);
+      document.getElementById("badgeNivel").textContent = nomeAtual;
+
+      const badgeClube = document.getElementById("badgeClube");
+      if (ativa) {
+        badgeClube.classList.remove("hidden");
+        badgeClube.textContent = "★ Clube Fidelidade (" + (meses || 1) + " mês/meses)";
+      } else {
+        badgeClube.classList.add("hidden");
+      }
+
+      document.getElementById("passportSummary").textContent =
+        "Status atual: " + nomeAtual + (ativa ? " • Assinatura Clube Fidelidade Ativa." : " • Plano gratuito ativo.");
+
+      updateSeloCard("cardNivel1", "actionNivel1", nivel >= 1, "Adquirir Selo Quebra-Gelo", buildCheckoutUrl(KIWIFY_LINKS.nivel1, email));
+      updateSeloCard("cardNivel2", "actionNivel2", nivel >= 2, "Adquirir Selo Bom de Papo", buildCheckoutUrl(KIWIFY_LINKS.nivel2, email));
+      updateSeloCard("cardNivel3", "actionNivel3", nivel >= 3, "Adquirir Selo Conexão Real", buildCheckoutUrl(KIWIFY_LINKS.nivel3, email));
+
+      const cardFid = document.getElementById("cardFidelidade");
+      const actionFid = document.getElementById("actionFidelidade");
+      if (ativa) {
+        cardFid.classList.add("unlocked");
+        actionFid.innerHTML = `<div class="status-badge">✓ Assinatura Ativa (${meses || 1} mês)</div>`;
+      } else {
+        cardFid.classList.remove("unlocked");
+        actionFid.innerHTML = `<a href="${buildCheckoutUrl(KIWIFY_LINKS.fidelidade, email)}" target="_blank" rel="noopener" class="btn">Assinar Clube Fidelidade</a>`;
+      }
+    }
+
+    function updateSeloCard(cardId, actionId, unlocked, buttonLabel, checkoutUrl) {
+      const card = document.getElementById(cardId);
+      const action = document.getElementById(actionId);
+      if (unlocked) {
+        card.classList.add("unlocked");
+        action.innerHTML = `<div class="status-badge">✓ Selo Desbloqueado</div>`;
+      } else {
+        card.classList.remove("unlocked");
+        action.innerHTML = `<a href="${checkoutUrl}" target="_blank" rel="noopener" class="btn">${buttonLabel}</a>`;
+      }
+    }
+
+    // =========================================================================
+    // 10. SALA DE CONVERSA CRONOMETRADA (5 MINUTOS) COM FILTRO ANTI-LINKS
+    // =========================================================================
+    const chatSection = document.getElementById("chatSection");
+    const chatMessages = document.getElementById("chatMessages");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const chatInput = document.getElementById("chatInput");
+
+    document.getElementById("btnStartChat").addEventListener("click", () => {
+      chatSection.classList.remove("hidden");
+      chatMessages.innerHTML = "";
+      secondsRemaining = 300;
+      chatInput.disabled = false;
+      document.getElementById("chatRoomStatus").textContent = "Em andamento";
+
+      const tema = QUEBRA_GELOS[Math.floor(Math.random() * QUEBRA_GELOS.length)];
+      document.getElementById("icebreakerBox").innerHTML =
+        "<strong>Quebra-gelo sugerido:</strong> " + tema;
+
+      appendChatMsg("Conexão iniciada! Vocês têm 5 minutos para conversar.", "system");
+      setTimeout(() => {
+        appendChatMsg("Olá! Vi o tema quebra-gelo de hoje. O que você acha dele?", "other");
+      }, 1200);
+
+      clearInterval(chatTimerInterval);
+      updateTimerUi();
+      chatTimerInterval = setInterval(() => {
+        secondsRemaining--;
+        updateTimerUi();
+        if (secondsRemaining <= 0) {
+          clearInterval(chatTimerInterval);
+          chatInput.disabled = true;
+          document.getElementById("chatRoomStatus").textContent = "Tempo encerrado";
+          appendChatMsg("Os 5 minutos terminaram! Obrigado por participar do Papo5.", "system");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btnEndChat").addEventListener("click", () => {
+      clearInterval(chatTimerInterval);
+      chatSection.classList.add("hidden");
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text || secondsRemaining <= 0) return;
+      if (hasForbiddenContactOrLink(text)) {
+        showAlert("Envio bloqueado: não é permitido enviar links, @, telefones ou redes sociais no chat.");
+        return;
+      }
+      appendChatMsg(text, "me");
+      chatInput.value = "";
+    });
+
+    function appendChatMsg(text, type) {
+      const div = document.createElement("div");
+      div.className = "msg " + type;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function updateTimerUi() {
+      const min = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
+      const sec = String(secondsRemaining % 60).padStart(2, "0");
+      timerDisplay.textContent = min + ":" + sec;
+    }
+  </script>
+</body>
+</html>
