@@ -200,12 +200,12 @@
       font-size: 0.9rem;
     }
 
-    .danger-zone-box {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.45);
+    .danger-zone-card {
       background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
     }
 
     .profile-banner {
@@ -707,7 +707,7 @@
       <div class="header-actions">
         <button id="btnInstallHeader" class="btn btn-secondary btn-sm" type="button">Instalar no Celular</button>
         <div id="userBar" class="user-bar hidden">
-          <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
+          <span id="badgeNivel" class="pill hidden">Explorador</span>
           <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
           <button id="btnLogout" class="btn btn-secondary btn-sm" type="button">Sair</button>
         </div>
@@ -771,7 +771,7 @@
           <ul class="hero-highlights">
             <li>⏱️ <strong>5 minutos de conversa real</strong> após resposta à Pergunta Reveladora</li>
             <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com bloqueio anti-links e anti-redes sociais</li>
-            <li>🏆 <strong>Passaporte de selos</strong> e evolução por conquistas</li>
+            <li>🤝 <strong>Respeito e objetividade</strong> com proteção anti-vácuo automática</li>
           </ul>
           <div style="margin-top:12px;">
             <button id="btnInstallHero" class="btn btn-secondary" type="button">📲 Instalar no Celular</button>
@@ -787,7 +787,7 @@
 
           <form id="loginForm">
             <div class="form-group">
-              <label for="loginEmail">E-mail (use o mesmo e-mail das compras na Kiwify)</label>
+              <label for="loginEmail">E-mail</label>
               <input type="email" id="loginEmail" required placeholder="seuemail@exemplo.com" />
             </div>
             <div class="form-group">
@@ -810,7 +810,7 @@
               <input type="date" id="regQuickBirth" required />
             </div>
             <div class="form-group">
-              <label for="regQuickEmail">E-mail (use o mesmo e-mail da Kiwify) *</label>
+              <label for="regQuickEmail">E-mail *</label>
               <input type="email" id="regQuickEmail" required placeholder="seuemail@exemplo.com" />
             </div>
             <div class="form-group">
@@ -836,7 +836,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 id="welcomeTitle">Olá!</h2>
-            <p id="passportSummary" style="margin-bottom:0;">Carregando seu Passaporte Papo5...</p>
+            <p id="passportSummary" style="margin-bottom:0;">Acesso gratuito ativo no Papo5.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span id="activeRoomsPill" class="pill">Salas ativas: 0 / 3</span>
@@ -1018,7 +1018,7 @@
         </form>
       </section>
 
-      <!-- RESUMO DO PERFIL CADASTRADO + EXCLUIR CONTA E PERFIL -->
+      <!-- RESUMO DO PERFIL CADASTRADO -->
       <section id="myProfileSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <h3 style="margin-bottom:0;">Meu Perfil Completo</h3>
@@ -1027,30 +1027,6 @@
           </button>
         </div>
         <div id="myProfileContent" style="font-size:0.9rem; color:var(--muted); margin-top:10px;"></div>
-
-        <!-- ZONA DE EXCLUSÃO DE CONTA E PERFIL (LGPD) -->
-        <div class="danger-zone-box">
-          <strong style="color:#fca5a5; font-size:0.92rem;">Encerrar participação no Papo5 (LGPD)</strong>
-          <p style="font-size:0.83rem; margin-top:4px; margin-bottom:10px;">
-            Ao excluir sua conta e perfil, seus dados cadastrais e fotos são removidos do banco de dados do Papo5. Esta ação não pode ser desfeita.
-          </p>
-          <button id="btnOpenDeleteAccount" class="btn btn-danger btn-sm" type="button">Excluir minha conta e perfil</button>
-
-          <div id="deleteConfirmPanel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(239,68,68,0.35);">
-            <div class="form-group">
-              <label for="deleteConfirmWord">Digite <strong>EXCLUIR</strong> para confirmar a remoção definitiva:</label>
-              <input type="text" id="deleteConfirmWord" placeholder="EXCLUIR" autocomplete="off" />
-            </div>
-            <div id="reauthPassGroup" class="form-group hidden">
-              <label for="deleteReauthPass">Por segurança, confirme sua senha atual para concluir a exclusão:</label>
-              <input type="password" id="deleteReauthPass" placeholder="Sua senha atual" />
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="btnConfirmDeleteAccount" class="btn btn-danger btn-sm" type="button">Confirmar exclusão definitiva</button>
-              <button id="btnCancelDeleteAccount" class="btn btn-secondary btn-sm" type="button">Cancelar</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- DESCOBERTA COM PERGUNTA REVELADORA -->
@@ -1060,8 +1036,8 @@
         <div id="discoverCard" class="discover-card"></div>
       </section>
 
-      <!-- PASSAPORTE & SELOS KIWIFY -->
-      <section class="card">
+      <!-- ETAPA 5 (OCULTA ATÉ O MOMENTO CERTO DE ATIVAÇÃO DOS NÍVEIS) -->
+      <section id="passportSection" class="card hidden">
         <h2>Passaporte de Conexões & Clube Fidelidade</h2>
         <p>Desbloqueie novos níveis de destaque e recursos exclusivos. Assim que o pagamento for confirmado na Kiwify com o e-mail <strong id="userEmailDisplay"></strong>, seu selo é liberado automaticamente aqui.</p>
 
@@ -1100,6 +1076,34 @@
               <div class="plan-desc">Acesso contínuo VIP, contador de meses de fidelidade no perfil e benefícios mensais exclusivos.</div>
             </div>
             <div id="actionFidelidade"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXCLUSÃO DE CONTA E PERFIL SEMPRE VISÍVEL NO PAINEL LOGADO (LGPD) -->
+      <section class="danger-zone-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <strong style="color:#fca5a5; font-size:0.95rem;">Encerrar participação no Papo5 (LGPD)</strong>
+            <div style="font-size:0.83rem; color:var(--muted); margin-top:2px;">
+              Você pode excluir seu perfil e remover seus dados cadastrais do banco de dados a qualquer momento.
+            </div>
+          </div>
+          <button id="btnOpenDeleteAccount" class="btn btn-danger btn-sm" type="button">Excluir minha conta e perfil</button>
+        </div>
+
+        <div id="deleteConfirmPanel" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(239,68,68,0.35);">
+          <div class="form-group">
+            <label for="deleteConfirmWord">Digite <strong>EXCLUIR</strong> em letras maiúsculas para confirmar a remoção definitiva:</label>
+            <input type="text" id="deleteConfirmWord" placeholder="EXCLUIR" autocomplete="off" />
+          </div>
+          <div id="reauthPassGroup" class="form-group hidden">
+            <label for="deleteReauthPass">Por segurança, confirme sua senha atual para concluir a exclusão:</label>
+            <input type="password" id="deleteReauthPass" placeholder="Sua senha atual" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnConfirmDeleteAccount" class="btn btn-danger btn-sm" type="button">Confirmar exclusão definitiva</button>
+            <button id="btnCancelDeleteAccount" class="btn btn-secondary btn-sm" type="button">Cancelar</button>
           </div>
         </div>
       </section>
@@ -1181,8 +1185,10 @@
     const db = firebase.firestore();
 
     // =========================================================================
-    // 2. LINKS OFICIAIS DE CHECKOUT KIWIFY (PAPO5)
+    // 2. CONFIGURAÇÃO DE MONETIZAÇÃO (ETAPA 5 — DESATIVADA NA TELA INICIAL)
     // =========================================================================
+    const ENABLE_PASSPORT_LEVELS_UI = false;
+
     const KIWIFY_LINKS = {
       nivel1: "https://pay.kiwify.com.br/bXEKKBk",
       nivel2: "https://pay.kiwify.com.br/AV6KAkj",
@@ -1728,7 +1734,6 @@
         unsubscribeUserSnapshot = null;
       }
 
-      // 1. Apaga o documento users/{uid} no Firestore
       await db.collection("users").doc(user.uid).delete();
       if (currentUserDocRef && currentUserDocRef.id !== user.uid) {
         try {
@@ -1736,12 +1741,10 @@
         } catch (_) {}
       }
 
-      // 2. Limpa salas locais
       activeRooms = [];
       currentRoomId = null;
       document.getElementById("chatModalOverlay").classList.add("hidden");
 
-      // 3. Tenta remover o usuário do Firebase Authentication
       try {
         await user.delete();
         showAlert(reasonMessage, "success");
@@ -1886,7 +1889,7 @@
     }
 
     // =========================================================================
-    // 10. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (KIWIFY + AVISO DE DENÚNCIAS)
+    // 10. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (AVISO DE DENÚNCIAS)
     // =========================================================================
     function renderReportStatusBanner(data) {
       const warnBanner = document.getElementById("reportWarningBanner");
@@ -1977,6 +1980,21 @@
     }
 
     function renderUserPassport(data, email) {
+      const passportSection = document.getElementById("passportSection");
+      const badgeNivel = document.getElementById("badgeNivel");
+      const badgeClube = document.getElementById("badgeClube");
+
+      if (!ENABLE_PASSPORT_LEVELS_UI) {
+        passportSection.classList.add("hidden");
+        badgeNivel.classList.add("hidden");
+        badgeClube.classList.add("hidden");
+        document.getElementById("passportSummary").textContent = "Acesso gratuito ativo no Papo5.";
+        return;
+      }
+
+      passportSection.classList.remove("hidden");
+      badgeNivel.classList.remove("hidden");
+
       const nivel = Number(data.nivelPassaporte || 0);
       const ativa = Boolean(data.assinaturaAtiva);
       const meses = Number(data.mesesAssinatura || 0);
@@ -1989,9 +2007,8 @@
       };
 
       const nomeAtual = nomesNiveis[nivel] || ("Passaporte Nível " + nivel);
-      document.getElementById("badgeNivel").textContent = nomeAtual;
+      badgeNivel.textContent = nomeAtual;
 
-      const badgeClube = document.getElementById("badgeClube");
       if (ativa) {
         badgeClube.classList.remove("hidden");
         badgeClube.textContent = "★ Clube Fidelidade (" + (meses || 1) + " mês/meses)";
