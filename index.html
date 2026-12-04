@@ -134,6 +134,19 @@
 
     .btn:hover { background: var(--primary-hover); }
 
+    .btn-cta-profile {
+      background: linear-gradient(90deg, #ff5a36, #ff8a36);
+      color: #fff;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(255, 90, 54, 0.32);
+    }
+
+    .btn-cta-profile:hover {
+      background: linear-gradient(90deg, #e04826, #f57324);
+    }
+
     .btn-secondary {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -153,6 +166,19 @@
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 16px;
+    }
+
+    .profile-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(255, 90, 54, 0.10);
+      border: 1px solid rgba(255, 90, 54, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 14px;
     }
 
     .hero-grid {
@@ -534,7 +560,6 @@
             <button id="tabRegister" class="tab-btn" type="button">Criar Conta (+18)</button>
           </div>
 
-          <!-- Login -->
           <form id="loginForm">
             <div class="form-group">
               <label for="loginEmail">E-mail (use o mesmo e-mail das compras na Kiwify)</label>
@@ -547,172 +572,28 @@
             <button type="submit" class="btn">Entrar no Papo5</button>
           </form>
 
-          <!-- Cadastro em 3 Etapas (21 Campos Obrigatórios) -->
           <form id="registerForm" class="hidden">
-            <div class="step-indicator">
-              <div id="stepPill1" class="step-pill active">1. Identidade</div>
-              <div id="stepPill2" class="step-pill">2. Perfil e Fotos</div>
-              <div id="stepPill3" class="step-pill">3. Intenções</div>
+            <div class="form-group">
+              <label for="regName">Nome *</label>
+              <input type="text" id="regName" required placeholder="Seu nome" />
             </div>
-
-            <!-- PASSO 1 -->
-            <div id="regStep1">
-              <div class="form-group">
-                <label for="regName">1. Nome *</label>
-                <input type="text" id="regName" placeholder="Seu nome" />
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="regBirthDate">2. Data completa de nascimento (+18) *</label>
-                  <input type="date" id="regBirthDate" />
-                </div>
-                <div class="form-group">
-                  <label>Idade calculada</label>
-                  <input type="text" id="regCalculatedAge" readonly placeholder="Calcula automaticamente" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="regMainPhoto">3. Foto de perfil principal (compressão automática) *</label>
-                <input type="file" id="regMainPhoto" accept="image/*" />
-                <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
-                  <img id="mainPhotoPreview" class="photo-preview" alt="Prévia da foto principal" />
-                  <span id="mainPhotoInfo" style="font-size:0.8rem; color:var(--muted);">Aguardando foto...</span>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>4. Gênero (escolha única) *</label>
-                <div id="genderRadios" class="choice-grid"></div>
-              </div>
-
-              <div class="form-group">
-                <label>5. Estou em busca de (múltipla escolha) *</label>
-                <div id="seekingChecks" class="choice-grid"></div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="regCity">6. Cidade *</label>
-                  <input type="text" id="regCity" placeholder="Ex: Rio Claro" />
-                </div>
-                <div class="form-group">
-                  <label for="regState">7. Estado *</label>
-                  <input type="text" id="regState" placeholder="Ex: SP" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="regAgePref">8. Idades que prefiro *</label>
-                <input type="text" id="regAgePref" placeholder="Ex: 25 a 40 anos" />
-              </div>
-
-              <div class="form-group">
-                <label for="regBio">9. "Quem sou eu? O que realmente eu quero?" (sem links ou redes sociais) *</label>
-                <textarea id="regBio" placeholder="Escreva sobre você e o que busca com sinceridade..."></textarea>
-              </div>
-
-              <button type="button" id="btnToStep2" class="btn">Próximo: Perfil e Fotos →</button>
+            <div class="form-group">
+              <label for="regBirthDate">Data completa de nascimento (+18) *</label>
+              <input type="date" id="regBirthDate" required />
             </div>
-
-            <!-- PASSO 2 -->
-            <div id="regStep2" class="hidden">
-              <div class="form-group">
-                <label for="regGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
-                <input type="file" id="regGalleryPhotos" accept="image/*" multiple />
-                <div id="galleryInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;">0 de 3 a 10 fotos selecionadas.</div>
-                <div id="galleryPreview" class="gallery-strip"></div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="regZodiac">11. Signo *</label>
-                  <input type="text" id="regZodiac" placeholder="Ex: Escorpião" />
-                </div>
-                <div class="form-group">
-                  <label for="regReligion">12. Religião *</label>
-                  <input type="text" id="regReligion" placeholder="Ex: Católica / Espiritualista / Sem religião" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="regPolitics">13. Posicionamento Político *</label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <input type="text" id="regPolitics" placeholder="Seu posicionamento" style="flex:1; min-width:180px;" />
-                  <button type="button" id="btnQuickPolitics" class="btn btn-secondary btn-sm">Prefiro não comentar</button>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="regTeam">14. Time de futebol *</label>
-                <input type="text" id="regTeam" placeholder="Ex: Palmeiras, Corinthians, Não acompanho..." />
-              </div>
-
-              <div class="form-group">
-                <label>15. Etnia (escolha única) *</label>
-                <div id="ethnicityRadios" class="choice-grid"></div>
-              </div>
-
-              <div class="form-group">
-                <label>16. Busco pessoas de Etnia (múltipla escolha) *</label>
-                <div id="seekEthnicityChecks" class="choice-grid"></div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="regWeight">17. Peso *</label>
-                  <input type="text" id="regWeight" placeholder="Ex: 72 kg" />
-                </div>
-                <div class="form-group">
-                  <label for="regHeight">18. Altura *</label>
-                  <input type="text" id="regHeight" placeholder="Ex: 1,75 m" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="regBiotype">19. Prefiro parceiros (descrever biotipo) *</label>
-                <input type="text" id="regBiotype" placeholder="Ex: Atlético, mediano, curvilíneo..." />
-              </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" id="btnBackToStep1" class="btn btn-secondary">← Voltar</button>
-                <button type="button" id="btnToStep3" class="btn">Próximo: Intenções →</button>
-              </div>
+            <div class="form-group">
+              <label for="regEmail">E-mail (use o mesmo e-mail da Kiwify) *</label>
+              <input type="email" id="regEmail" required placeholder="seuemail@exemplo.com" />
             </div>
-
-            <!-- PASSO 3 -->
-            <div id="regStep3" class="hidden">
-              <div class="form-group">
-                <label>20. Minha principal intenção (marque de 1 a 3 opções) *</label>
-                <div id="intentChecks" class="choice-grid"></div>
-              </div>
-
-              <div class="form-group">
-                <label for="regRevealQuestion">21. Minha Pergunta Reveladora (quem quiser dar Match precisará responder) *</label>
-                <input type="text" id="regRevealQuestion" placeholder="Ex: O que faz você perder a noção do tempo em uma conversa?" />
-              </div>
-
-              <div class="form-group">
-                <label for="regEmail">E-mail de acesso (use o mesmo da Kiwify) *</label>
-                <input type="email" id="regEmail" placeholder="seuemail@exemplo.com" />
-              </div>
-
-              <div class="form-group">
-                <label for="regPass">Crie uma senha (mínimo 6 caracteres) *</label>
-                <input type="password" id="regPass" minlength="6" placeholder="******" />
-              </div>
-
-              <div class="checkbox-row">
-                <input type="checkbox" id="regLgpdCheck" />
-                <label for="regLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — contato: papo5.relacionamentos@gmail.com).</label>
-              </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" id="btnBackToStep2" class="btn btn-secondary">← Voltar</button>
-                <button type="submit" class="btn">Concluir cadastro gratuito</button>
-              </div>
+            <div class="form-group">
+              <label for="regPass">Crie uma senha (mínimo 6 caracteres) *</label>
+              <input type="password" id="regPass" minlength="6" required placeholder="******" />
             </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="regLgpdCheck" required />
+              <label for="regLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — papo5.relacionamentos@gmail.com).</label>
+            </div>
+            <button type="submit" class="btn">Criar minha conta gratuita</button>
           </form>
         </div>
       </div>
@@ -731,22 +612,202 @@
             <button id="btnStartChat" class="btn" type="button">Iniciar Papo de 5 Minutos</button>
           </div>
         </div>
+
+        <div id="completeProfileBanner" class="profile-banner">
+          <div>
+            <strong style="color:#ffd6cc; font-size:0.95rem;">Seu perfil ainda está com informações pendentes</strong>
+            <div style="font-size:0.84rem; color:var(--muted);">Preencha seus dados, fotos e Pergunta Reveladora para liberar o melhor encaixe.</div>
+          </div>
+          <button id="btnCompleteProfile" class="btn btn-cta-profile" type="button">
+            Complete o seu perfil para encontrar seu par perfeito!
+          </button>
+        </div>
       </section>
 
-      <!-- Resumo do Perfil Cadastrado -->
+      <!-- FORMULÁRIO DE COMPLETAR / EDITAR PERFIL EM 3 ETAPAS -->
+      <section id="profileEditorSection" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <h3 style="margin-bottom:0;">Completar / Editar Meu Perfil (21 Campos)</h3>
+          <button id="btnCloseProfileEditor" class="btn btn-secondary btn-sm" type="button">Fechar formulário</button>
+        </div>
+
+        <div class="step-indicator">
+          <div id="stepPill1" class="step-pill active">1. Identidade</div>
+          <div id="stepPill2" class="step-pill">2. Perfil e Fotos</div>
+          <div id="stepPill3" class="step-pill">3. Intenções</div>
+        </div>
+
+        <form id="completeProfileForm">
+          <!-- PASSO 1 -->
+          <div id="regStep1">
+            <div class="form-group">
+              <label for="regName">1. Nome *</label>
+              <input type="text" id="regName" placeholder="Seu nome" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="regBirthDate">2. Data completa de nascimento (+18) *</label>
+                <input type="date" id="regBirthDate" />
+              </div>
+              <div class="form-group">
+                <label>Idade calculada</label>
+                <input type="text" id="regCalculatedAge" readonly placeholder="Calcula automaticamente" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regMainPhoto">3. Foto de perfil principal (compressão automática) *</label>
+              <input type="file" id="regMainPhoto" accept="image/*" />
+              <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+                <img id="mainPhotoPreview" class="photo-preview" alt="Prévia da foto principal" />
+                <span id="mainPhotoInfo" style="font-size:0.8rem; color:var(--muted);">Aguardando foto...</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>4. Gênero (escolha única) *</label>
+              <div id="genderRadios" class="choice-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label>5. Estou em busca de (múltipla escolha) *</label>
+              <div id="seekingChecks" class="choice-grid"></div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="regCity">6. Cidade *</label>
+                <input type="text" id="regCity" placeholder="Ex: Rio Claro" />
+              </div>
+              <div class="form-group">
+                <label for="regState">7. Estado *</label>
+                <input type="text" id="regState" placeholder="Ex: SP" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regAgePref">8. Idades que prefiro *</label>
+              <input type="text" id="regAgePref" placeholder="Ex: 25 a 40 anos" />
+            </div>
+
+            <div class="form-group">
+              <label for="regBio">9. "Quem sou eu? O que realmente eu quero?" (sem links ou redes sociais) *</label>
+              <textarea id="regBio" placeholder="Escreva sobre você e o que busca com sinceridade..."></textarea>
+            </div>
+
+            <button type="button" id="btnToStep2" class="btn">Próximo: Perfil e Fotos →</button>
+          </div>
+
+          <!-- PASSO 2 -->
+          <div id="regStep2" class="hidden">
+            <div class="form-group">
+              <label for="regGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
+              <input type="file" id="regGalleryPhotos" accept="image/*" multiple />
+              <div id="galleryInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;">0 de 3 a 10 fotos selecionadas.</div>
+              <div id="galleryPreview" class="gallery-strip"></div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="regZodiac">11. Signo *</label>
+                <input type="text" id="regZodiac" placeholder="Ex: Escorpião" />
+              </div>
+              <div class="form-group">
+                <label for="regReligion">12. Religião *</label>
+                <input type="text" id="regReligion" placeholder="Ex: Católica / Espiritualista / Sem religião" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regPolitics">13. Posicionamento Político *</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="regPolitics" placeholder="Seu posicionamento" style="flex:1; min-width:180px;" />
+                <button type="button" id="btnQuickPolitics" class="btn btn-secondary btn-sm">Prefiro não comentar</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regTeam">14. Time de futebol *</label>
+              <input type="text" id="regTeam" placeholder="Ex: Palmeiras, Corinthians, Não acompanho..." />
+            </div>
+
+            <div class="form-group">
+              <label>15. Etnia (escolha única) *</label>
+              <div id="ethnicityRadios" class="choice-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label>16. Busco pessoas de Etnia (múltipla escolha) *</label>
+              <div id="seekEthnicityChecks" class="choice-grid"></div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="regWeight">17. Peso *</label>
+                <input type="text" id="regWeight" placeholder="Ex: 72 kg" />
+              </div>
+              <div class="form-group">
+                <label for="regHeight">18. Altura *</label>
+                <input type="text" id="regHeight" placeholder="Ex: 1,75 m" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regBiotype">19. Prefiro parceiros (descrever biotipo) *</label>
+              <input type="text" id="regBiotype" placeholder="Ex: Atlético, mediano, curvilíneo..." />
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnBackToStep1" class="btn btn-secondary">← Voltar</button>
+              <button type="button" id="btnToStep3" class="btn">Próximo: Intenções →</button>
+            </div>
+          </div>
+
+          <!-- PASSO 3 -->
+          <div id="regStep3" class="hidden">
+            <div class="form-group">
+              <label>20. Minha principal intenção (marque de 1 a 3 opções) *</label>
+              <div id="intentChecks" class="choice-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="regRevealQuestion">21. Minha Pergunta Reveladora (quem quiser dar Match precisará responder) *</label>
+              <input type="text" id="regRevealQuestion" placeholder="Ex: O que faz você perder a noção do tempo em uma conversa?" />
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="regLgpdCheck" />
+              <label for="regLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — papo5.relacionamentos@gmail.com).</label>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnBackToStep2" class="btn btn-secondary">← Voltar</button>
+              <button type="submit" class="btn">Salvar perfil completo</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESUMO DO PERFIL CADASTRADO -->
       <section id="myProfileSection" class="card hidden">
-        <h3>Meu Perfil Completo</h3>
-        <div id="myProfileContent" style="font-size:0.9rem; color:var(--muted);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3 style="margin-bottom:0;">Meu Perfil Completo</h3>
+          <button id="btnEditFromProfile" class="btn btn-cta-profile btn-sm" type="button">
+            Complete o seu perfil para encontrar seu par perfeito!
+          </button>
+        </div>
+        <div id="myProfileContent" style="font-size:0.9rem; color:var(--muted); margin-top:10px;"></div>
       </section>
 
-      <!-- Descoberta com Pergunta Reveladora -->
+      <!-- DESCOBERTA COM PERGUNTA REVELADORA -->
       <section class="card">
         <h2>Descoberta — Match por Pergunta Reveladora</h2>
         <p>Para iniciar conexão com um perfil, responda à Pergunta Reveladora dele sem usar links ou redes sociais.</p>
         <div id="discoverCard" class="discover-card"></div>
       </section>
 
-      <!-- Sala de Conversa de 5 Minutos -->
+      <!-- SALA DE CONVERSA DE 5 MINUTOS -->
       <section id="chatSection" class="card hidden">
         <div class="chat-header">
           <div>
@@ -769,7 +830,7 @@
         </form>
       </section>
 
-      <!-- Passaporte & Selos Kiwify -->
+      <!-- PASSAPORTE & SELOS KIWIFY -->
       <section class="card">
         <h2>Passaporte de Conexões & Clube Fidelidade</h2>
         <p>Desbloqueie novos níveis de destaque e recursos exclusivos. Assim que o pagamento for confirmado na Kiwify com o e-mail <strong id="userEmailDisplay"></strong>, seu selo é liberado automaticamente aqui.</p>
@@ -899,6 +960,8 @@
     const tabRegister = document.getElementById("tabRegister");
     const loginForm = document.getElementById("loginForm");
     const registerForm = document.getElementById("registerForm");
+    const completeProfileForm = document.getElementById("completeProfileForm");
+    const profileEditorSection = document.getElementById("profileEditorSection");
 
     const btnInstallHeader = document.getElementById("btnInstallHeader");
     const btnInstallHero = document.getElementById("btnInstallHero");
@@ -908,6 +971,7 @@
     let mainPhotoDataUrl = "";
     let galleryDataUrls = [];
     let currentUserDocRef = null;
+    let currentUserData = null;
     let unsubscribeUserSnapshot = null;
     let chatTimerInterval = null;
     let secondsRemaining = 300;
@@ -1005,7 +1069,7 @@
     btnInstallHero.addEventListener("click", handleInstallClick);
 
     // =========================================================================
-    // 6. NAVEGAÇÃO ENTRE LOGIN E CADASTRO EM 3 ETAPAS
+    // 6. LOGIN, CADASTRO RÁPIDO E EDITOR DE PERFIL EM 3 ETAPAS
     // =========================================================================
     tabLogin.addEventListener("click", () => {
       tabLogin.classList.add("active");
@@ -1019,6 +1083,36 @@
       tabLogin.classList.remove("active");
       registerForm.classList.remove("hidden");
       loginForm.classList.add("hidden");
+    });
+
+    function openProfileEditor(stepNum = 1) {
+      profileEditorSection.classList.remove("hidden");
+      goToStep(stepNum);
+      if (currentUserData) {
+        if (currentUserData.nome && !document.getElementById("regName").value) {
+          document.getElementById("regName").value = currentUserData.nome;
+        }
+        if (currentUserData.dataNascimento && !document.getElementById("regBirthDate").value) {
+          document.getElementById("regBirthDate").value = currentUserData.dataNascimento;
+          updateAgeField();
+        }
+        if (currentUserData.fotoPerfil && !mainPhotoDataUrl) {
+          mainPhotoDataUrl = currentUserData.fotoPerfil;
+          document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+          document.getElementById("mainPhotoInfo").textContent = "Foto atual carregada.";
+        }
+        if (Array.isArray(currentUserData.galeriaFotos) && currentUserData.galeriaFotos.length > 0 && galleryDataUrls.length === 0) {
+          galleryDataUrls = [...currentUserData.galeriaFotos];
+          renderGalleryThumbs();
+        }
+      }
+      profileEditorSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("btnCompleteProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnEditFromProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnCloseProfileEditor").addEventListener("click", () => {
+      profileEditorSection.classList.add("hidden");
     });
 
     function goToStep(stepNum) {
@@ -1041,19 +1135,17 @@
       return age;
     }
 
-    document.getElementById("regBirthDate").addEventListener("change", (e) => {
-      const age = calculateAgeFromDate(e.target.value);
+    function updateAgeField() {
+      const age = calculateAgeFromDate(document.getElementById("regBirthDate").value);
       const out = document.getElementById("regCalculatedAge");
-      if (age === null) {
-        out.value = "";
-      } else if (age < 18) {
-        out.value = `${age} anos (bloqueado: +18 obrigatório)`;
-      } else {
-        out.value = `${age} anos`;
-      }
-    });
+      if (age === null) out.value = "";
+      else if (age < 18) out.value = `${age} anos (bloqueado: +18 obrigatório)`;
+      else out.value = `${age} anos`;
+    }
 
-    function compressImageFile(file, maxWidth = 720, quality = 0.72) {
+    document.getElementById("regBirthDate").addEventListener("change", updateAgeField);
+
+    function compressImageFile(file, maxWidth = 640, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -1075,6 +1167,18 @@
       });
     }
 
+    function renderGalleryThumbs() {
+      const strip = document.getElementById("galleryPreview");
+      strip.innerHTML = "";
+      galleryDataUrls.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "photo-preview";
+        strip.appendChild(img);
+      });
+      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) comprimida(s) (mínimo 3, máximo 10).`;
+    }
+
     document.getElementById("regMainPhoto").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1094,17 +1198,10 @@
         return;
       }
       galleryDataUrls = [];
-      const strip = document.getElementById("galleryPreview");
-      strip.innerHTML = "";
       for (const f of files) {
-        const compressed = await compressImageFile(f, 560, 0.68);
-        galleryDataUrls.push(compressed);
-        const img = document.createElement("img");
-        img.src = compressed;
-        img.className = "photo-preview";
-        strip.appendChild(img);
+        galleryDataUrls.push(await compressImageFile(f, 560, 0.68));
       }
-      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) comprimida(s) (mínimo 3, máximo 10).`;
+      renderGalleryThumbs();
     });
 
     document.getElementById("btnQuickPolitics").addEventListener("click", () => {
@@ -1159,7 +1256,7 @@
     document.getElementById("btnBackToStep2").addEventListener("click", () => goToStep(2));
 
     // =========================================================================
-    // 7. AUTENTICAÇÃO (LOGIN E CADASTRO COMPLETO)
+    // 7. AUTENTICAÇÃO E SALVAMENTO DO PERFIL NO FIRESTORE
     // =========================================================================
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1174,24 +1271,59 @@
 
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const intents = Array.from(document.querySelectorAll("input[name='regIntent']:checked")).map((i) => i.value);
-      const revealQuestion = document.getElementById("regRevealQuestion").value.trim();
+      const nome = document.getElementById("regName").value.trim();
+      const birth = document.getElementById("regBirthDate").value;
+      const idade = calculateAgeFromDate(birth);
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const pass = document.getElementById("regPass").value;
+      const lgpdOk = document.getElementById("regLgpdCheck").checked;
+
+      if (idade === null || idade < 18) return showAlert("O acesso ao Papo5 é exclusivo para maiores de 18 anos.");
+      if (!lgpdOk) return showAlert("Marque o aceite de +18 e dos Termos de Uso / LGPD.");
+      if (hasForbiddenContactOrLink(nome)) return showAlert("Não é permitido usar links ou redes sociais no nome.");
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: nome });
+        await db.collection("users").doc(cred.user.uid).set({
+          nome,
+          email,
+          dataNascimento: birth,
+          idade,
+          lgpdAceito: true,
+          nivelPassaporte: 0,
+          assinaturaAtiva: false,
+          mesesAssinatura: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showAlert("Conta criada! Agora clique em 'Complete o seu perfil para encontrar seu par perfeito!'.", "success");
+      } catch (err) {
+        showAlert("Erro ao criar conta: " + err.message);
+      }
+    });
+
+    completeProfileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserDocRef) return;
+
+      const intents = Array.from(document.querySelectorAll("input[name='regIntent']:checked")).map((i) => i.value);
+      const revealQuestion = document.getElementById("regRevealQuestion").value.trim();
       const lgpdOk = document.getElementById("regLgpdCheck").checked;
       const birth = document.getElementById("regBirthDate").value;
       const idade = calculateAgeFromDate(birth);
 
-      if (idade === null || idade < 18) return showAlert("O acesso ao Papo5 é exclusivo para maiores de 18 anos.");
+      if (idade === null || idade < 18) return showAlert("A idade deve ser de 18 anos ou mais.");
+      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) return showAlert("Envie de 3 a 10 fotos na galeria.");
       if (intents.length < 1 || intents.length > 3) return showAlert("Escolha de 1 a 3 intenções principais.");
-      if (!revealQuestion || !email || pass.length < 6) return showAlert("Preencha sua Pergunta Reveladora, e-mail e senha (mínimo 6 caracteres).");
+      if (!revealQuestion) return showAlert("Preencha sua Pergunta Reveladora.");
       if (hasForbiddenContactOrLink(revealQuestion)) {
         return showAlert("A Pergunta Reveladora não pode conter links, @, telefones ou redes sociais.");
       }
       if (!lgpdOk) return showAlert("Marque o aceite de +18 e dos Termos de Uso / LGPD.");
 
       const nome = document.getElementById("regName").value.trim();
-      const gender = document.querySelector("input[name='regGender']:checked").value;
+      const gender = document.querySelector("input[name='regGender']:checked")?.value || "";
       const seeking = Array.from(document.querySelectorAll("input[name='regSeeking']:checked")).map((i) => i.value);
       const city = document.getElementById("regCity").value.trim();
       const state = document.getElementById("regState").value.trim();
@@ -1201,299 +1333,8 @@
       const religion = document.getElementById("regReligion").value.trim();
       const politics = document.getElementById("regPolitics").value.trim();
       const team = document.getElementById("regTeam").value.trim();
-      const ethnicity = document.querySelector("input[name='regEthnicity']:checked").value;
+      const ethnicity = document.querySelector("input[name='regEthnicity']:checked")?.value || "";
       const seekEth = Array.from(document.querySelectorAll("input[name='regSeekEthnicity']:checked")).map((i) => i.value);
       const weight = document.getElementById("regWeight").value.trim();
       const height = document.getElementById("regHeight").value.trim();
-      const biotype = document.getElementById("regBiotype").value.trim();
-
-      try {
-        const cred = await auth.createUserWithEmailAndPassword(email, pass);
-        await cred.user.updateProfile({ displayName: nome });
-
-        await db.collection("users").doc(cred.user.uid).set({
-          nome,
-          email,
-          dataNascimento: birth,
-          idade,
-          fotoPerfil: mainPhotoDataUrl,
-          genero: gender,
-          buscaGeneros: seeking,
-          cidade: city,
-          estado: state,
-          idadesPreferidas: agePref,
-          biografia: bio,
-          galeriaFotos: galleryDataUrls,
-          signo: zodiac,
-          religiao: religion,
-          posicionamentoPolitico: politics,
-          timeFutebol: team,
-          etnia: ethnicity,
-          buscaEtnias: seekEth,
-          peso: weight,
-          altura: height,
-          biotipoPreferido: biotype,
-          intencoes: intents,
-          perguntaReveladora: revealQuestion,
-          lgpdAceito: true,
-          nivelPassaporte: 0,
-          assinaturaAtiva: false,
-          mesesAssinatura: 0,
-          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        showAlert("Cadastro completo realizado com sucesso! Bem-vindo(a) ao Papo5.", "success");
-      } catch (err) {
-        showAlert("Erro ao criar conta: " + err.message);
-      }
-    });
-
-    document.getElementById("btnLogout").addEventListener("click", () => auth.signOut());
-
-    // =========================================================================
-    // 8. DESCOBERTA COM PERGUNTA REVELADORA & PERFIL
-    // =========================================================================
-    function renderDiscoverCard() {
-      const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
-      document.getElementById("discoverCard").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div>
-            <strong style="font-size:1.05rem;">${p.nome}</strong>
-            <div style="font-size:0.84rem; color:var(--muted);">${p.cidade} • ${p.intencao}</div>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="nextDiscoverProfile()">Próximo perfil →</button>
-        </div>
-        <p style="margin-top:10px; color:var(--text);">${p.bio}</p>
-        <div class="reveal-box">
-          <strong>Pergunta Reveladora:</strong> ${p.pergunta}
-        </div>
-        <div class="form-group">
-          <label for="revealAnswerInput">Sua resposta para solicitar Match *</label>
-          <input type="text" id="revealAnswerInput" placeholder="Escreva sua resposta sincera..." />
-        </div>
-        <button type="button" class="btn" onclick="submitRevealMatch()">Enviar resposta e dar Match</button>
-      `;
-    }
-
-    window.nextDiscoverProfile = function () {
-      discoverIndex++;
-      renderDiscoverCard();
-    };
-
-    window.submitRevealMatch = function () {
-      const input = document.getElementById("revealAnswerInput");
-      const ans = (input ? input.value : "").trim();
-      if (!ans) return showAlert("Responda à Pergunta Reveladora antes de dar Match.");
-      if (hasForbiddenContactOrLink(ans)) {
-        return showAlert("Sua resposta não pode conter links, @, telefones ou redes sociais.");
-      }
-      showAlert("Match enviado com resposta à Pergunta Reveladora! Agora você pode iniciar o Papo de 5 Minutos.", "success");
-      if (input) input.value = "";
-    };
-
-    document.getElementById("btnToggleProfile").addEventListener("click", () => {
-      document.getElementById("myProfileSection").classList.toggle("hidden");
-    });
-
-    function renderMyProfile(data) {
-      const box = document.getElementById("myProfileContent");
-      const itens = [
-        `<strong>Nome:</strong> ${data.nome || "-"}`,
-        `<strong>Idade:</strong> ${data.idade || "-"} anos`,
-        `<strong>Gênero:</strong> ${data.genero || "-"}`,
-        `<strong>Busca:</strong> ${(data.buscaGeneros || []).join(", ") || "-"}`,
-        `<strong>Local:</strong> ${data.cidade || "-"} - ${data.estado || "-"}`,
-        `<strong>Idades preferidas:</strong> ${data.idadesPreferidas || "-"}`,
-        `<strong>Biografia:</strong> ${data.biografia || "-"}`,
-        `<strong>Fotos na galeria:</strong> ${(data.galeriaFotos || []).length}`,
-        `<strong>Signo / Religião:</strong> ${data.signo || "-"} / ${data.religiao || "-"}`,
-        `<strong>Política / Time:</strong> ${data.posicionamentoPolitico || "-"} / ${data.timeFutebol || "-"}`,
-        `<strong>Etnia / Busca etnia:</strong> ${data.etnia || "-"} / ${(data.buscaEtnias || []).join(", ") || "-"}`,
-        `<strong>Peso / Altura / Biotipo:</strong> ${data.peso || "-"} / ${data.altura || "-"} / ${data.biotipoPreferido || "-"}`,
-        `<strong>Intenções:</strong> ${(data.intencoes || []).join(", ") || "-"}`,
-        `<strong>Pergunta Reveladora:</strong> ${data.perguntaReveladora || "-"}`
-      ];
-      box.innerHTML = itens.map((line) => `<div style="margin-bottom:6px;">${line}</div>`).join("");
-    }
-
-    // =========================================================================
-    // 9. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (WEBHOOK KIWIFY)
-    // =========================================================================
-    auth.onAuthStateChanged(async (user) => {
-      if (unsubscribeUserSnapshot) {
-        unsubscribeUserSnapshot();
-        unsubscribeUserSnapshot = null;
-      }
-
-      if (!user) {
-        authSection.classList.remove("hidden");
-        appSection.classList.add("hidden");
-        userBar.classList.add("hidden");
-        return;
-      }
-
-      authSection.classList.add("hidden");
-      appSection.classList.remove("hidden");
-      userBar.classList.remove("hidden");
-      renderDiscoverCard();
-
-      const emailLower = (user.email || "").trim().toLowerCase();
-      document.getElementById("userEmailDisplay").textContent = emailLower;
-      document.getElementById("welcomeTitle").textContent =
-        "Olá, " + (user.displayName || emailLower.split("@")[0]) + "!";
-
-      const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
-
-      if (!querySnap.empty) {
-        currentUserDocRef = querySnap.docs[0].ref;
-      } else {
-        currentUserDocRef = db.collection("users").doc(user.uid);
-        await currentUserDocRef.set({
-          nome: user.displayName || emailLower.split("@")[0],
-          email: emailLower,
-          idade: 18,
-          lgpdAceito: true,
-          nivelPassaporte: 0,
-          assinaturaAtiva: false,
-          mesesAssinatura: 0,
-          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
-
-      unsubscribeUserSnapshot = currentUserDocRef.onSnapshot((docSnap) => {
-        if (!docSnap.exists) return;
-        const data = docSnap.data();
-        renderUserPassport(data, emailLower);
-        renderMyProfile(data);
-      });
-    });
-
-    function buildCheckoutUrl(baseUrl, email) {
-      const sep = baseUrl.includes("?") ? "&" : "?";
-      return baseUrl + sep + "email=" + encodeURIComponent(email);
-    }
-
-    function renderUserPassport(data, email) {
-      const nivel = Number(data.nivelPassaporte || 0);
-      const ativa = Boolean(data.assinaturaAtiva);
-      const meses = Number(data.mesesAssinatura || 0);
-
-      const nomesNiveis = {
-        0: "Explorador (Nível 0)",
-        1: "Selo Quebra-Gelo (Nível 1)",
-        2: "Selo Bom de Papo (Nível 2)",
-        3: "Selo Conexão Real (Nível 3)"
-      };
-
-      const nomeAtual = nomesNiveis[nivel] || ("Passaporte Nível " + nivel);
-      document.getElementById("badgeNivel").textContent = nomeAtual;
-
-      const badgeClube = document.getElementById("badgeClube");
-      if (ativa) {
-        badgeClube.classList.remove("hidden");
-        badgeClube.textContent = "★ Clube Fidelidade (" + (meses || 1) + " mês/meses)";
-      } else {
-        badgeClube.classList.add("hidden");
-      }
-
-      document.getElementById("passportSummary").textContent =
-        "Status atual: " + nomeAtual + (ativa ? " • Assinatura Clube Fidelidade Ativa." : " • Plano gratuito ativo.");
-
-      updateSeloCard("cardNivel1", "actionNivel1", nivel >= 1, "Adquirir Selo Quebra-Gelo", buildCheckoutUrl(KIWIFY_LINKS.nivel1, email));
-      updateSeloCard("cardNivel2", "actionNivel2", nivel >= 2, "Adquirir Selo Bom de Papo", buildCheckoutUrl(KIWIFY_LINKS.nivel2, email));
-      updateSeloCard("cardNivel3", "actionNivel3", nivel >= 3, "Adquirir Selo Conexão Real", buildCheckoutUrl(KIWIFY_LINKS.nivel3, email));
-
-      const cardFid = document.getElementById("cardFidelidade");
-      const actionFid = document.getElementById("actionFidelidade");
-      if (ativa) {
-        cardFid.classList.add("unlocked");
-        actionFid.innerHTML = `<div class="status-badge">✓ Assinatura Ativa (${meses || 1} mês)</div>`;
-      } else {
-        cardFid.classList.remove("unlocked");
-        actionFid.innerHTML = `<a href="${buildCheckoutUrl(KIWIFY_LINKS.fidelidade, email)}" target="_blank" rel="noopener" class="btn">Assinar Clube Fidelidade</a>`;
-      }
-    }
-
-    function updateSeloCard(cardId, actionId, unlocked, buttonLabel, checkoutUrl) {
-      const card = document.getElementById(cardId);
-      const action = document.getElementById(actionId);
-      if (unlocked) {
-        card.classList.add("unlocked");
-        action.innerHTML = `<div class="status-badge">✓ Selo Desbloqueado</div>`;
-      } else {
-        card.classList.remove("unlocked");
-        action.innerHTML = `<a href="${checkoutUrl}" target="_blank" rel="noopener" class="btn">${buttonLabel}</a>`;
-      }
-    }
-
-    // =========================================================================
-    // 10. SALA DE CONVERSA CRONOMETRADA (5 MINUTOS) COM FILTRO ANTI-LINKS
-    // =========================================================================
-    const chatSection = document.getElementById("chatSection");
-    const chatMessages = document.getElementById("chatMessages");
-    const timerDisplay = document.getElementById("timerDisplay");
-    const chatInput = document.getElementById("chatInput");
-
-    document.getElementById("btnStartChat").addEventListener("click", () => {
-      chatSection.classList.remove("hidden");
-      chatMessages.innerHTML = "";
-      secondsRemaining = 300;
-      chatInput.disabled = false;
-      document.getElementById("chatRoomStatus").textContent = "Em andamento";
-
-      const tema = QUEBRA_GELOS[Math.floor(Math.random() * QUEBRA_GELOS.length)];
-      document.getElementById("icebreakerBox").innerHTML =
-        "<strong>Quebra-gelo sugerido:</strong> " + tema;
-
-      appendChatMsg("Conexão iniciada! Vocês têm 5 minutos para conversar.", "system");
-      setTimeout(() => {
-        appendChatMsg("Olá! Vi o tema quebra-gelo de hoje. O que você acha dele?", "other");
-      }, 1200);
-
-      clearInterval(chatTimerInterval);
-      updateTimerUi();
-      chatTimerInterval = setInterval(() => {
-        secondsRemaining--;
-        updateTimerUi();
-        if (secondsRemaining <= 0) {
-          clearInterval(chatTimerInterval);
-          chatInput.disabled = true;
-          document.getElementById("chatRoomStatus").textContent = "Tempo encerrado";
-          appendChatMsg("Os 5 minutos terminaram! Obrigado por participar do Papo5.", "system");
-        }
-      }, 1000);
-    });
-
-    document.getElementById("btnEndChat").addEventListener("click", () => {
-      clearInterval(chatTimerInterval);
-      chatSection.classList.add("hidden");
-    });
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text || secondsRemaining <= 0) return;
-      if (hasForbiddenContactOrLink(text)) {
-        showAlert("Envio bloqueado: não é permitido enviar links, @, telefones ou redes sociais no chat.");
-        return;
-      }
-      appendChatMsg(text, "me");
-      chatInput.value = "";
-    });
-
-    function appendChatMsg(text, type) {
-      const div = document.createElement("div");
-      div.className = "msg " + type;
-      div.textContent = text;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    function updateTimerUi() {
-      const min = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
-      const sec = String(secondsRemaining % 60).padStart(2, "0");
-      timerDisplay.textContent = min + ":" + sec;
-    }
-  </script>
-</body>
-</html>
+      const biotype =
