@@ -442,6 +442,16 @@
       background: var(--card-2);
     }
 
+    .discover-avatar {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--primary);
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
     .gallery-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1029,10 +1039,13 @@
         <div id="myProfileContent" style="font-size:0.9rem; color:var(--muted); margin-top:10px;"></div>
       </section>
 
-      <!-- DESCOBERTA COM PERGUNTA REVELADORA -->
+      <!-- DESCOBERTA COM PERGUNTA REVELADORA (USUÁRIOS REAIS + FALLBACK) -->
       <section class="card">
-        <h2>Descoberta — Match por Pergunta Reveladora</h2>
-        <p>Para iniciar conexão com um perfil, responda à Pergunta Reveladora dele sem usar links ou redes sociais.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 style="margin-bottom:0;">Descoberta — Match por Pergunta Reveladora</h2>
+          <span id="discoverPoolBadge" class="pill">Carregando perfis...</span>
+        </div>
+        <p style="margin-top:8px;">Para iniciar conexão com um perfil, responda à Pergunta Reveladora dele sem usar links ou redes sociais.</p>
         <div id="discoverCard" class="discover-card"></div>
       </section>
 
@@ -1197,7 +1210,7 @@
     };
 
     // =========================================================================
-    // 3. OPÇÕES DOS 21 CAMPOS OBRIGATÓRIOS E PERFIS DE DEMONSTRAÇÃO
+    // 3. OPÇÕES DOS 21 CAMPOS OBRIGATÓRIOS E PERFIS DE APOIO
     // =========================================================================
     const GENDERS = [
       "Masculino", "Feminino", "Trans/Mulher", "Trans/Homem", "Travesti",
@@ -1214,6 +1227,8 @@
     const DEMO_PROFILES = [
       {
         uid: "demo_marina_31",
+        isDemo: true,
+        fotoPerfil: "",
         nome: "Marina, 31",
         cidade: "Rio Claro - SP",
         intencao: "Relacionamento Sério, Conversar / Fazer Amizades",
@@ -1222,6 +1237,8 @@
       },
       {
         uid: "demo_rafael_35",
+        isDemo: true,
+        fotoPerfil: "",
         nome: "Rafael, 35",
         cidade: "Campinas - SP",
         intencao: "Conversar / Fazer Amizades, Encontros Casuais",
@@ -1230,6 +1247,8 @@
       },
       {
         uid: "demo_camila_bruno",
+        isDemo: true,
+        fotoPerfil: "",
         nome: "Camila e Bruno, 33/36",
         cidade: "Piracicaba - SP",
         intencao: "Conversar / Fazer Amizades, Swing / Troca de casais",
@@ -1271,6 +1290,8 @@
     let currentUserDocRef = null;
     let currentUserData = null;
     let unsubscribeUserSnapshot = null;
+    let unsubscribeDiscoverSnapshot = null;
+    let discoverProfilesList = [...DEMO_PROFILES];
     let discoverIndex = 0;
     let isAutoDeletingAccount = false;
 
@@ -1286,6 +1307,14 @@
       globalAlert.className = "alert " + type;
       window.scrollTo({ top: 0, behavior: "smooth" });
       setTimeout(() => { globalAlert.className = "alert"; }, 7500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function hasForbiddenContactOrLink(text) {
@@ -1733,6 +1762,10 @@
         unsubscribeUserSnapshot();
         unsubscribeUserSnapshot = null;
       }
+      if (unsubscribeDiscoverSnapshot) {
+        unsubscribeDiscoverSnapshot();
+        unsubscribeDiscoverSnapshot = null;
+      }
 
       await db.collection("users").doc(user.uid).delete();
       if (currentUserDocRef && currentUserDocRef.id !== user.uid) {
@@ -1789,21 +1822,86 @@
     });
 
     // =========================================================================
-    // 9. DESCOBERTA COM PERGUNTA REVELADORA & PERFIL
+    // 9. DESCOBERTA EM TEMPO REAL (PERFIS REAIS + FALLBACK DEMONSTRAÇÃO)
     // =========================================================================
+    function subscribeDiscoverProfiles(currentUid) {
+      if (unsubscribeDiscoverSnapshot) {
+        unsubscribeDiscoverSnapshot();
+        unsubscribeDiscoverSnapshot = null;
+      }
+
+      unsubscribeDiscoverSnapshot = db.collection("users").limit(60).onSnapshot(
+        (snapshot) => {
+          const realUsers = [];
+          snapshot.forEach((doc) => {
+            if (doc.id === currentUid) return;
+            const d = doc.data() || {};
+            if (Number(d.reportsCount || 0) >= MAX_REPORTS_BEFORE_DELETE) return;
+            if (!d.nome) return;
+
+            const ageLabel = d.idade ? `, ${d.idade}` : "";
+            const locLabel = d.cidade && d.estado
+              ? `${d.cidade} - ${d.estado}`
+              : (d.cidade || "Brasil");
+            const intentLabel = Array.isArray(d.intencoes) && d.intencoes.length > 0
+              ? d.intencoes.join(", ")
+              : "Conversar / Fazer Amizades";
+
+            realUsers.push({
+              uid: doc.id,
+              isDemo: false,
+              fotoPerfil: d.fotoPerfil || "",
+              nome: `${d.nome}${ageLabel}`,
+              cidade: locLabel,
+              intencao: intentLabel,
+              bio: d.biografia || "Explorando novas conexões sinceras em 5 minutos no Papo5.",
+              pergunta: d.perguntaReveladora || "O que faz você perder a noção do tempo em uma boa conversa?"
+            });
+          });
+
+          const badge = document.getElementById("discoverPoolBadge");
+          if (realUsers.length > 0) {
+            discoverProfilesList = realUsers;
+            badge.textContent = `${realUsers.length} pessoa(s) ativa(s)`;
+          } else {
+            discoverProfilesList = [...DEMO_PROFILES];
+            badge.textContent = "Perfis de boas-vindas";
+          }
+          renderDiscoverCard();
+        },
+        () => {
+          discoverProfilesList = [...DEMO_PROFILES];
+          document.getElementById("discoverPoolBadge").textContent = "Perfis de boas-vindas";
+          renderDiscoverCard();
+        }
+      );
+    }
+
     function renderDiscoverCard() {
-      const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      const list = discoverProfilesList.length > 0 ? discoverProfilesList : DEMO_PROFILES;
+      const p = list[discoverIndex % list.length];
+      const avatarHtml = p.fotoPerfil
+        ? `<img src="${escapeHtml(p.fotoPerfil)}" class="discover-avatar" alt="Foto de ${escapeHtml(p.nome)}" />`
+        : "";
+      const demoTag = p.isDemo ? `<span class="pill" style="font-size:0.72rem;">Perfil de exemplo</span>` : "";
+
       document.getElementById("discoverCard").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div>
-            <strong style="font-size:1.05rem;">${p.nome}</strong>
-            <div style="font-size:0.84rem; color:var(--muted);">${p.cidade} • ${p.intencao}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${avatarHtml}
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:1.05rem;">${escapeHtml(p.nome)}</strong>
+                ${demoTag}
+              </div>
+              <div style="font-size:0.84rem; color:var(--muted);">${escapeHtml(p.cidade)} • ${escapeHtml(p.intencao)}</div>
+            </div>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="nextDiscoverProfile()">Próximo perfil →</button>
         </div>
-        <p style="margin-top:10px; color:var(--text);">${p.bio}</p>
+        <p style="margin-top:10px; color:var(--text);">${escapeHtml(p.bio)}</p>
         <div class="reveal-box">
-          <strong>Pergunta Reveladora:</strong> ${p.pergunta}
+          <strong>Pergunta Reveladora:</strong> ${escapeHtml(p.pergunta)}
         </div>
         <div class="form-group">
           <label for="revealAnswerInput">Sua resposta para solicitar Match *</label>
@@ -1825,7 +1923,8 @@
       if (hasForbiddenContactOrLink(ans)) {
         return showAlert("Sua resposta não pode conter links, @, telefones ou redes sociais.");
       }
-      const currentProfile = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      const list = discoverProfilesList.length > 0 ? discoverProfilesList : DEMO_PROFILES;
+      const currentProfile = list[discoverIndex % list.length];
       if (input) input.value = "";
       openOrCreateChatRoom(currentProfile, ans);
     };
@@ -1870,20 +1969,20 @@
         ? `<div style="margin-bottom:10px;"><img src="${data.fotoPerfil}" class="photo-preview" alt="Foto do perfil" /></div>`
         : "";
       const itens = [
-        `<strong>Nome:</strong> ${data.nome || "-"}`,
-        `<strong>Idade:</strong> ${data.idade || "-"} anos`,
-        `<strong>Gênero:</strong> ${data.genero || "-"}`,
-        `<strong>Busca:</strong> ${(data.buscaGeneros || []).join(", ") || "-"}`,
-        `<strong>Local:</strong> ${data.cidade || "-"} - ${data.estado || "-"}`,
-        `<strong>Idades preferidas:</strong> ${data.idadesPreferidas || "-"}`,
-        `<strong>Biografia:</strong> ${data.biografia || "-"}`,
+        `<strong>Nome:</strong> ${escapeHtml(data.nome || "-")}`,
+        `<strong>Idade:</strong> ${escapeHtml(data.idade || "-")} anos`,
+        `<strong>Gênero:</strong> ${escapeHtml(data.genero || "-")}`,
+        `<strong>Busca:</strong> ${escapeHtml((data.buscaGeneros || []).join(", ") || "-")}`,
+        `<strong>Local:</strong> ${escapeHtml(data.cidade || "-")} - ${escapeHtml(data.estado || "-")}`,
+        `<strong>Idades preferidas:</strong> ${escapeHtml(data.idadesPreferidas || "-")}`,
+        `<strong>Biografia:</strong> ${escapeHtml(data.biografia || "-")}`,
         `<strong>Fotos na galeria:</strong> ${(data.galeriaFotos || []).length}`,
-        `<strong>Signo / Religião:</strong> ${data.signo || "-"} / ${data.religiao || "-"}`,
-        `<strong>Política / Time:</strong> ${data.posicionamentoPolitico || "-"} / ${data.timeFutebol || "-"}`,
-        `<strong>Etnia / Busca etnia:</strong> ${data.etnia || "-"} / ${(data.buscaEtnias || []).join(", ") || "-"}`,
-        `<strong>Peso / Altura / Biotipo:</strong> ${data.peso || "-"} / ${data.altura || "-"} / ${data.biotipoPreferido || "-"}`,
-        `<strong>Intenções:</strong> ${(data.intencoes || []).join(", ") || "-"}`,
-        `<strong>Pergunta Reveladora:</strong> ${data.perguntaReveladora || "-"}`
+        `<strong>Signo / Religião:</strong> ${escapeHtml(data.signo || "-")} / ${escapeHtml(data.religiao || "-")}`,
+        `<strong>Política / Time:</strong> ${escapeHtml(data.posicionamentoPolitico || "-")} / ${escapeHtml(data.timeFutebol || "-")}`,
+        `<strong>Etnia / Busca etnia:</strong> ${escapeHtml(data.etnia || "-")} / ${escapeHtml((data.buscaEtnias || []).join(", ") || "-")}`,
+        `<strong>Peso / Altura / Biotipo:</strong> ${escapeHtml(data.peso || "-")} / ${escapeHtml(data.altura || "-")} / ${escapeHtml(data.biotipoPreferido || "-")}`,
+        `<strong>Intenções:</strong> ${escapeHtml((data.intencoes || []).join(", ") || "-")}`,
+        `<strong>Pergunta Reveladora:</strong> ${escapeHtml(data.perguntaReveladora || "-")}`
       ];
       box.innerHTML = photoHtml + itens.map((line) => `<div style="margin-bottom:6px;">${line}</div>`).join("");
     }
@@ -1920,6 +2019,10 @@
         unsubscribeUserSnapshot();
         unsubscribeUserSnapshot = null;
       }
+      if (unsubscribeDiscoverSnapshot) {
+        unsubscribeDiscoverSnapshot();
+        unsubscribeDiscoverSnapshot = null;
+      }
 
       if (!user) {
         isAutoDeletingAccount = false;
@@ -1932,7 +2035,7 @@
       authSection.classList.add("hidden");
       appSection.classList.remove("hidden");
       userBar.classList.remove("hidden");
-      renderDiscoverCard();
+      subscribeDiscoverProfiles(user.uid);
 
       const emailLower = (user.email || "").trim().toLowerCase();
       document.getElementById("userEmailDisplay").textContent = emailLower;
@@ -2141,7 +2244,7 @@
 
       document.getElementById("chatPartnerTitle").textContent = `Sala Rápida com ${room.partner}`;
       document.getElementById("icebreakerBox").innerHTML =
-        "<strong>Quebra-gelo sugerido:</strong> " + room.icebreaker;
+        "<strong>Quebra-gelo sugerido:</strong> " + escapeHtml(room.icebreaker);
 
       const min = String(Math.floor(room.secondsRemaining / 60)).padStart(2, "0");
       const sec = String(room.secondsRemaining % 60).padStart(2, "0");
@@ -2205,7 +2308,8 @@
     }
 
     document.getElementById("btnStartChat").addEventListener("click", () => {
-      const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
+      const list = discoverProfilesList.length > 0 ? discoverProfilesList : DEMO_PROFILES;
+      const p = list[discoverIndex % list.length];
       openOrCreateChatRoom(p);
     });
 
