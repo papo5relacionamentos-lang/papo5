@@ -189,6 +189,25 @@
       margin-bottom: 16px;
     }
 
+    .report-warning-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+      font-size: 0.9rem;
+    }
+
+    .danger-zone-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
     .profile-banner {
       display: flex;
       justify-content: space-between;
@@ -514,7 +533,6 @@
       text-align: center;
     }
 
-    /* Sala de 5 Minutos em Janela Sobreposta (Direto na Tela sem Rolar) */
     .chat-modal-overlay {
       position: fixed;
       inset: 0;
@@ -811,6 +829,9 @@
 
     <!-- PAINEL PRINCIPAL LOGADO -->
     <main id="appSection" class="hidden">
+      <!-- AVISO DE DENÚNCIAS DENTRO DO APLICATIVO (1ª OU 2ª DENÚNCIA) -->
+      <div id="reportWarningBanner" class="report-warning-banner hidden"></div>
+
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
@@ -997,7 +1018,7 @@
         </form>
       </section>
 
-      <!-- RESUMO DO PERFIL CADASTRADO -->
+      <!-- RESUMO DO PERFIL CADASTRADO + EXCLUIR CONTA E PERFIL -->
       <section id="myProfileSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <h3 style="margin-bottom:0;">Meu Perfil Completo</h3>
@@ -1006,6 +1027,30 @@
           </button>
         </div>
         <div id="myProfileContent" style="font-size:0.9rem; color:var(--muted); margin-top:10px;"></div>
+
+        <!-- ZONA DE EXCLUSÃO DE CONTA E PERFIL (LGPD) -->
+        <div class="danger-zone-box">
+          <strong style="color:#fca5a5; font-size:0.92rem;">Encerrar participação no Papo5 (LGPD)</strong>
+          <p style="font-size:0.83rem; margin-top:4px; margin-bottom:10px;">
+            Ao excluir sua conta e perfil, seus dados cadastrais e fotos são removidos do banco de dados do Papo5. Esta ação não pode ser desfeita.
+          </p>
+          <button id="btnOpenDeleteAccount" class="btn btn-danger btn-sm" type="button">Excluir minha conta e perfil</button>
+
+          <div id="deleteConfirmPanel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(239,68,68,0.35);">
+            <div class="form-group">
+              <label for="deleteConfirmWord">Digite <strong>EXCLUIR</strong> para confirmar a remoção definitiva:</label>
+              <input type="text" id="deleteConfirmWord" placeholder="EXCLUIR" autocomplete="off" />
+            </div>
+            <div id="reauthPassGroup" class="form-group hidden">
+              <label for="deleteReauthPass">Por segurança, confirme sua senha atual para concluir a exclusão:</label>
+              <input type="password" id="deleteReauthPass" placeholder="Sua senha atual" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnConfirmDeleteAccount" class="btn btn-danger btn-sm" type="button">Confirmar exclusão definitiva</button>
+              <button id="btnCancelDeleteAccount" class="btn btn-secondary btn-sm" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- DESCOBERTA COM PERGUNTA REVELADORA -->
@@ -1061,7 +1106,7 @@
     </main>
   </div>
 
-  <!-- JANELA DIRETA DA SALA DE 5 MINUTOS (SEM PRECISAR ROLAR A TELA) -->
+  <!-- JANELA DIRETA DA SALA DE 5 MINUTOS -->
   <div id="chatModalOverlay" class="chat-modal-overlay hidden">
     <div class="chat-modal-box">
       <div class="rooms-bar">
@@ -1146,7 +1191,7 @@
     };
 
     // =========================================================================
-    // 3. OPÇÕES DOS 21 CAMPOS OBRIGATÓRIOS
+    // 3. OPÇÕES DOS 21 CAMPOS OBRIGATÓRIOS E PERFIS DE DEMONSTRAÇÃO
     // =========================================================================
     const GENDERS = [
       "Masculino", "Feminino", "Trans/Mulher", "Trans/Homem", "Travesti",
@@ -1162,6 +1207,7 @@
 
     const DEMO_PROFILES = [
       {
+        uid: "demo_marina_31",
         nome: "Marina, 31",
         cidade: "Rio Claro - SP",
         intencao: "Relacionamento Sério, Conversar / Fazer Amizades",
@@ -1169,6 +1215,7 @@
         pergunta: "Qual foi uma mudança pequena que você fez na rotina e que te ajudou muito?"
       },
       {
+        uid: "demo_rafael_35",
         nome: "Rafael, 35",
         cidade: "Campinas - SP",
         intencao: "Conversar / Fazer Amizades, Encontros Casuais",
@@ -1176,6 +1223,7 @@
         pergunta: "Se tivéssemos apenas 5 minutos hoje, o que você perguntaria primeiro?"
       },
       {
+        uid: "demo_camila_bruno",
         nome: "Camila e Bruno, 33/36",
         cidade: "Piracicaba - SP",
         intencao: "Conversar / Fazer Amizades, Swing / Troca de casais",
@@ -1218,10 +1266,11 @@
     let currentUserData = null;
     let unsubscribeUserSnapshot = null;
     let discoverIndex = 0;
+    let isAutoDeletingAccount = false;
 
-    // Etapa 4: até 3 salas ativas + encerramento automático anti-vácuo em 90 segundos
     const MAX_ACTIVE_ROOMS = 3;
     const VACUO_TIMEOUT_SECONDS = 90;
+    const MAX_REPORTS_BEFORE_DELETE = 3;
     let activeRooms = [];
     let currentRoomId = null;
     let chatTickerInterval = null;
@@ -1230,7 +1279,7 @@
       globalAlert.textContent = msg;
       globalAlert.className = "alert " + type;
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => { globalAlert.className = "alert"; }, 7000);
+      setTimeout(() => { globalAlert.className = "alert"; }, 7500);
     }
 
     function hasForbiddenContactOrLink(text) {
@@ -1405,6 +1454,7 @@
           nivelPassaporte: 0,
           assinaturaAtiva: false,
           mesesAssinatura: 0,
+          reportsCount: 0,
           criadoEm: firebase.firestore.FieldValue.serverTimestamp()
         });
         showAlert("Conta criada! Agora clique em 'Complete o seu perfil para encontrar seu par perfeito!'.", "success");
@@ -1656,7 +1706,87 @@
     document.getElementById("btnLogout").addEventListener("click", () => auth.signOut());
 
     // =========================================================================
-    // 8. DESCOBERTA COM PERGUNTA REVELADORA & PERFIL
+    // 8. EXCLUIR CONTA E PERFIL (COM CONFIRMAÇÃO E REAUTENTICAÇÃO SE NECESSÁRIO)
+    // =========================================================================
+    document.getElementById("btnOpenDeleteAccount").addEventListener("click", () => {
+      document.getElementById("deleteConfirmPanel").classList.remove("hidden");
+      document.getElementById("deleteConfirmWord").value = "";
+      document.getElementById("deleteReauthPass").value = "";
+    });
+
+    document.getElementById("btnCancelDeleteAccount").addEventListener("click", () => {
+      document.getElementById("deleteConfirmPanel").classList.add("hidden");
+      document.getElementById("reauthPassGroup").classList.add("hidden");
+    });
+
+    async function executeAccountDeletion(reasonMessage) {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      if (unsubscribeUserSnapshot) {
+        unsubscribeUserSnapshot();
+        unsubscribeUserSnapshot = null;
+      }
+
+      // 1. Apaga o documento users/{uid} no Firestore
+      await db.collection("users").doc(user.uid).delete();
+      if (currentUserDocRef && currentUserDocRef.id !== user.uid) {
+        try {
+          await currentUserDocRef.delete();
+        } catch (_) {}
+      }
+
+      // 2. Limpa salas locais
+      activeRooms = [];
+      currentRoomId = null;
+      document.getElementById("chatModalOverlay").classList.add("hidden");
+
+      // 3. Tenta remover o usuário do Firebase Authentication
+      try {
+        await user.delete();
+        showAlert(reasonMessage, "success");
+      } catch (err) {
+        if (err.code === "auth/requires-recent-login") {
+          document.getElementById("reauthPassGroup").classList.remove("hidden");
+          showAlert("Seus dados de perfil foram apagados. Digite sua senha atual abaixo e clique novamente em 'Confirmar exclusão definitiva' para remover seu login.");
+          return;
+        }
+        await auth.signOut();
+        showAlert(reasonMessage, "success");
+      }
+    }
+
+    document.getElementById("btnConfirmDeleteAccount").addEventListener("click", async () => {
+      const word = document.getElementById("deleteConfirmWord").value.trim().toUpperCase();
+      if (word !== "EXCLUIR") {
+        showAlert("Digite a palavra EXCLUIR em letras maiúsculas para confirmar a exclusão.");
+        return;
+      }
+
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const btn = document.getElementById("btnConfirmDeleteAccount");
+      btn.disabled = true;
+      btn.textContent = "Excluindo...";
+
+      try {
+        const reauthPass = document.getElementById("deleteReauthPass").value;
+        if (reauthPass && user.email) {
+          const cred = firebase.auth.EmailAuthProvider.credential(user.email, reauthPass);
+          await user.reauthenticateWithCredential(cred);
+        }
+        await executeAccountDeletion("Sua conta e seu perfil foram excluídos permanentemente do Papo5.");
+      } catch (err) {
+        showAlert("Não foi possível concluir a exclusão (" + err.code + "): " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar exclusão definitiva";
+      }
+    });
+
+    // =========================================================================
+    // 9. DESCOBERTA COM PERGUNTA REVELADORA & PERFIL
     // =========================================================================
     function renderDiscoverCard() {
       const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
@@ -1694,7 +1824,7 @@
       }
       const currentProfile = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
       if (input) input.value = "";
-      openOrCreateChatRoom(currentProfile.nome, ans);
+      openOrCreateChatRoom(currentProfile, ans);
     };
 
     document.getElementById("btnToggleProfile").addEventListener("click", () => {
@@ -1756,8 +1886,32 @@
     }
 
     // =========================================================================
-    // 9. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (WEBHOOK KIWIFY)
+    // 10. SINCRONIZAÇÃO EM TEMPO REAL COM O FIRESTORE (KIWIFY + AVISO DE DENÚNCIAS)
     // =========================================================================
+    function renderReportStatusBanner(data) {
+      const warnBanner = document.getElementById("reportWarningBanner");
+      const count = Number(data.reportsCount || 0);
+
+      if (count >= MAX_REPORTS_BEFORE_DELETE && !isAutoDeletingAccount) {
+        isAutoDeletingAccount = true;
+        executeAccountDeletion(
+          "Sua conta e seu perfil foram excluídos automaticamente após atingir 3 denúncias de conduta no Papo5."
+        );
+        return;
+      }
+
+      if (count >= 1 && count < MAX_REPORTS_BEFORE_DELETE) {
+        const restantes = MAX_REPORTS_BEFORE_DELETE - count;
+        warnBanner.classList.remove("hidden");
+        warnBanner.innerHTML = `
+          ⚠️ <strong>Aviso de Moderação Papo5 (${count} de ${MAX_REPORTS_BEFORE_DELETE} denúncias):</strong>
+          Você recebeu uma denúncia de comportamento na plataforma. Caso sua conta receba mais <strong>${restantes} denúncia(s)</strong> (totalizando ${MAX_REPORTS_BEFORE_DELETE}), seu perfil e sua conta serão excluídos automaticamente.
+        `;
+      } else {
+        warnBanner.classList.add("hidden");
+      }
+    }
+
     auth.onAuthStateChanged(async (user) => {
       if (unsubscribeUserSnapshot) {
         unsubscribeUserSnapshot();
@@ -1765,6 +1919,7 @@
       }
 
       if (!user) {
+        isAutoDeletingAccount = false;
         authSection.classList.remove("hidden");
         appSection.classList.add("hidden");
         userBar.classList.add("hidden");
@@ -1781,28 +1936,36 @@
       document.getElementById("welcomeTitle").textContent =
         "Olá, " + (user.displayName || emailLower.split("@")[0]) + "!";
 
-      const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
+      const uidDocRef = db.collection("users").doc(user.uid);
+      const uidDocSnap = await uidDocRef.get();
 
-      if (!querySnap.empty) {
-        currentUserDocRef = querySnap.docs[0].ref;
+      if (uidDocSnap.exists) {
+        currentUserDocRef = uidDocRef;
       } else {
-        currentUserDocRef = db.collection("users").doc(user.uid);
-        await currentUserDocRef.set({
-          nome: user.displayName || emailLower.split("@")[0],
-          email: emailLower,
-          idade: 18,
-          lgpdAceito: true,
-          nivelPassaporte: 0,
-          assinaturaAtiva: false,
-          mesesAssinatura: 0,
-          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
+        if (!querySnap.empty) {
+          currentUserDocRef = querySnap.docs[0].ref;
+        } else {
+          currentUserDocRef = uidDocRef;
+          await currentUserDocRef.set({
+            nome: user.displayName || emailLower.split("@")[0],
+            email: emailLower,
+            idade: 18,
+            lgpdAceito: true,
+            nivelPassaporte: 0,
+            assinaturaAtiva: false,
+            mesesAssinatura: 0,
+            reportsCount: 0,
+            criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
       }
 
       unsubscribeUserSnapshot = currentUserDocRef.onSnapshot((docSnap) => {
         if (!docSnap.exists) return;
         const data = docSnap.data();
         currentUserData = data;
+        renderReportStatusBanner(data);
         renderUserPassport(data, emailLower);
         renderMyProfile(data);
       });
@@ -1867,7 +2030,7 @@
     }
 
     // =========================================================================
-    // 10. SALA DE 5 MINUTOS EM JANELA DIRETA + ENCERRAMENTO AUTOMÁTICO ANTI-VÁCUO
+    // 11. SALA DE 5 MINUTOS, ANTI-VÁCUO (90S) E DENÚNCIA SEM DUPLICIDADE
     // =========================================================================
     const chatModalOverlay = document.getElementById("chatModalOverlay");
     const chatMessages = document.getElementById("chatMessages");
@@ -1884,8 +2047,11 @@
       return activeRooms.find((r) => r.id === currentRoomId) || null;
     }
 
-    function openOrCreateChatRoom(partnerName, revealAnswer = "") {
+    function openOrCreateChatRoom(partnerProfile, revealAnswer = "") {
       chatModalOverlay.classList.remove("hidden");
+
+      const partnerName = typeof partnerProfile === "string" ? partnerProfile : partnerProfile.nome;
+      const partnerUid = typeof partnerProfile === "object" && partnerProfile.uid ? partnerProfile.uid : "";
 
       const existing = activeRooms.find((r) => r.partner === partnerName && r.status === "ativa");
       if (existing) {
@@ -1910,6 +2076,8 @@
       const newRoom = {
         id: "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         partner: partnerName,
+        partnerUid: partnerUid,
+        reportedByMe: false,
         icebreaker: tema,
         secondsRemaining: 300,
         vacuoRemaining: VACUO_TIMEOUT_SECONDS,
@@ -2021,7 +2189,7 @@
 
     document.getElementById("btnStartChat").addEventListener("click", () => {
       const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
-      openOrCreateChatRoom(p.nome);
+      openOrCreateChatRoom(p);
     });
 
     document.getElementById("btnMinimizeChat").addEventListener("click", () => {
@@ -2047,6 +2215,13 @@
     document.getElementById("btnReportBlock").addEventListener("click", async () => {
       const room = getCurrentRoom();
       if (!room) return;
+
+      if (room.reportedByMe) {
+        showAlert("Você já registrou uma denúncia nesta sala.");
+        return;
+      }
+
+      room.reportedByMe = true;
       room.status = "encerrada";
       room.messages.push({
         text: "Perfil bloqueado e denunciado pela equipe de segurança do Papo5.",
@@ -2058,16 +2233,33 @@
 
       try {
         if (auth.currentUser) {
-          await db.collection("reports").add({
-            reporterUid: auth.currentUser.uid,
-            reportedPartner: room.partner,
-            roomId: room.id,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        }
-      } catch (_) {}
+          const reporterUid = auth.currentUser.uid;
+          const reportDocId = `${room.id}_${reporterUid}`;
+          const reportRef = db.collection("reports").doc(reportDocId);
+          const existingReport = await reportRef.get();
 
-      showAlert("Usuário bloqueado e denúncia registrada com segurança.", "success");
+          if (!existingReport.exists) {
+            await reportRef.set({
+              reporterUid: reporterUid,
+              reportedUid: room.partnerUid || null,
+              reportedPartner: room.partner,
+              roomId: room.id,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            if (room.partnerUid && !room.partnerUid.startsWith("demo_")) {
+              await db.collection("users").doc(room.partnerUid).set({
+                reportsCount: firebase.firestore.FieldValue.increment(1),
+                lastReportedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Aviso ao registrar denúncia no Firestore:", err.message);
+      }
+
+      showAlert("Usuário bloqueado e denúncia registrada com segurança. Ao atingir 3 denúncias, a conta denunciada é excluída automaticamente.", "success");
     });
 
     document.getElementById("btnToggleSafety").addEventListener("click", () => {
