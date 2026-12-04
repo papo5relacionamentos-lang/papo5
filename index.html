@@ -514,13 +514,43 @@
       text-align: center;
     }
 
-    /* Etapa 4: Sala de 5 Minutos, Anti-Vácuo e Segurança */
+    /* Sala de 5 Minutos em Janela Sobreposta (Direto na Tela sem Rolar) */
+    .chat-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 11, 16, 0.86);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .chat-modal-box {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
     .rooms-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 12px;
       align-items: center;
+      justify-content: space-between;
+    }
+
+    .room-chips-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .room-chip {
@@ -551,10 +581,27 @@
       gap: 10px;
     }
 
+    .timer-group {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
     .timer-box {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vacuo-box {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -562,9 +609,9 @@
       background: rgba(34, 197, 94, 0.08);
       border: 1px solid rgba(34, 197, 94, 0.35);
       color: #bbf7d0;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       margin-bottom: 10px;
       line-height: 1.4;
     }
@@ -573,9 +620,9 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-      font-size: 0.85rem;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.83rem;
     }
 
     .safety-box ul {
@@ -590,30 +637,30 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #bae6fd;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
     }
 
     .chat-box {
-      height: 260px;
+      height: 240px;
       overflow-y: auto;
       background: #12151e;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 9px;
+      margin-bottom: 10px;
     }
 
     .msg {
       max-width: 80%;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.4;
     }
 
@@ -627,7 +674,7 @@
       .hero-grid { grid-template-columns: 1fr; gap: 14px; }
       .card { padding: 15px; }
       .btn { width: 100%; }
-      .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip { width: auto; }
+      .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip, .chat-header .btn { width: auto; }
     }
   </style>
 </head>
@@ -773,7 +820,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span id="activeRoomsPill" class="pill">Salas ativas: 0 / 3</span>
             <button id="btnToggleProfile" class="btn btn-secondary" type="button">Meu Perfil</button>
-            <button id="btnStartChat" class="btn" type="button">Iniciar Papo de 5 Minutos</button>
+            <button id="btnStartChat" class="btn" type="button">Abrir Sala de 5 Minutos</button>
           </div>
         </div>
 
@@ -968,49 +1015,6 @@
         <div id="discoverCard" class="discover-card"></div>
       </section>
 
-      <!-- ETAPA 4: SALA DE 5 MINUTOS, ANTI-VÁCUO E SEGURANÇA -->
-      <section id="chatSection" class="card hidden">
-        <div class="rooms-bar" id="roomsBar"></div>
-
-        <div class="chat-header">
-          <div>
-            <strong id="chatPartnerTitle">Sala Rápida — Papo5</strong>
-            <div style="font-size:0.82rem; color:var(--muted);" id="chatRoomStatus">Em andamento • Regra anti-vácuo ativa (máx. 3 salas)</div>
-          </div>
-          <div class="timer-box" id="timerDisplay">05:00</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="btnPoliteEndChat" class="btn btn-secondary btn-sm" type="button">Encerrar com educação</button>
-            <button id="btnReportBlock" class="btn btn-danger btn-sm" type="button">Denunciar / Bloquear</button>
-            <button id="btnToggleSafety" class="btn btn-secondary btn-sm" type="button">Encontro Seguro</button>
-          </div>
-        </div>
-
-        <div class="shield-bar" id="privacyShieldBar">
-          🛡️ <strong>Escudo de Privacidade Papo5 ativo:</strong> Links, @, telefones e redes sociais são bloqueados automaticamente para proteger você. Responda com presença para evitar o vácuo.
-        </div>
-
-        <div class="icebreaker" id="icebreakerBox">
-          <strong>Quebra-gelo sugerido:</strong> Qual foi a conversa mais marcante que você teve este ano?
-        </div>
-
-        <div class="chat-box" id="chatMessages"></div>
-
-        <form id="chatForm" class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Digite sua mensagem sem links ou dados pessoais..." autocomplete="off" />
-          <button type="submit" class="btn">Enviar</button>
-        </form>
-
-        <div id="safeMeetPanel" class="safety-box hidden">
-          <strong>Checklist de Encontro Seguro Papo5</strong>
-          <ul>
-            <li>Escolha sempre locais públicos, movimentados e bem iluminados nos primeiros encontros.</li>
-            <li>Avise um amigo ou familiar de confiança sobre local, horário e previsão de retorno.</li>
-            <li>Tenha seu próprio meio de transporte ou rota definida com antecedência.</li>
-            <li>Mantenha as conversas dentro do Papo5 até sentir segurança e clareza mútua.</li>
-          </ul>
-        </div>
-      </section>
-
       <!-- PASSAPORTE & SELOS KIWIFY -->
       <section class="card">
         <h2>Passaporte de Conexões & Clube Fidelidade</h2>
@@ -1055,6 +1059,58 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- JANELA DIRETA DA SALA DE 5 MINUTOS (SEM PRECISAR ROLAR A TELA) -->
+  <div id="chatModalOverlay" class="chat-modal-overlay hidden">
+    <div class="chat-modal-box">
+      <div class="rooms-bar">
+        <div class="room-chips-list" id="roomsBar"></div>
+        <button id="btnMinimizeChat" class="btn btn-secondary btn-sm" type="button">Minimizar janela</button>
+      </div>
+
+      <div class="chat-header">
+        <div>
+          <strong id="chatPartnerTitle">Sala Rápida — Papo5</strong>
+          <div style="font-size:0.82rem; color:var(--muted);" id="chatRoomStatus">Em andamento</div>
+        </div>
+        <div class="timer-group">
+          <div class="vacuo-box" id="vacuoTimerDisplay">Anti-vácuo: 01:30</div>
+          <div class="timer-box" id="timerDisplay">05:00</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button id="btnPoliteEndChat" class="btn btn-secondary btn-sm" type="button">Encerrar com educação</button>
+        <button id="btnReportBlock" class="btn btn-danger btn-sm" type="button">Denunciar / Bloquear</button>
+        <button id="btnToggleSafety" class="btn btn-secondary btn-sm" type="button">Encontro Seguro</button>
+      </div>
+
+      <div class="shield-bar">
+        🛡️ <strong>Escudo de Privacidade & Anti-Vácuo:</strong> Links, @, telefones e redes sociais são bloqueados. Se ninguém responder em <strong>1 min e 30 seg (90s)</strong>, a sala encerra automaticamente.
+      </div>
+
+      <div class="icebreaker" id="icebreakerBox">
+        <strong>Quebra-gelo sugerido:</strong> Qual foi a conversa mais marcante que você teve este ano?
+      </div>
+
+      <div class="chat-box" id="chatMessages"></div>
+
+      <form id="chatForm" class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Digite sua mensagem sem links ou dados pessoais..." autocomplete="off" />
+        <button type="submit" class="btn">Enviar</button>
+      </form>
+
+      <div id="safeMeetPanel" class="safety-box hidden">
+        <strong>Checklist de Encontro Seguro Papo5</strong>
+        <ul>
+          <li>Escolha sempre locais públicos, movimentados e bem iluminados nos primeiros encontros.</li>
+          <li>Avise um amigo ou familiar de confiança sobre local, horário e previsão de retorno.</li>
+          <li>Tenha seu próprio meio de transporte ou rota definida com antecedência.</li>
+          <li>Mantenha as conversas dentro do Papo5 até sentir segurança e clareza mútua.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
   <!-- Firebase SDKs -->
@@ -1163,8 +1219,9 @@
     let unsubscribeUserSnapshot = null;
     let discoverIndex = 0;
 
-    // Estado Etapa 4: até 3 salas ativas simultâneas
+    // Etapa 4: até 3 salas ativas + encerramento automático anti-vácuo em 90 segundos
     const MAX_ACTIVE_ROOMS = 3;
+    const VACUO_TIMEOUT_SECONDS = 90;
     let activeRooms = [];
     let currentRoomId = null;
     let chatTickerInterval = null;
@@ -1619,7 +1676,7 @@
           <label for="revealAnswerInput">Sua resposta para solicitar Match *</label>
           <input type="text" id="revealAnswerInput" placeholder="Escreva sua resposta sincera..." />
         </div>
-        <button type="button" class="btn" onclick="submitRevealMatch()">Enviar resposta e dar Match</button>
+        <button type="button" class="btn" onclick="submitRevealMatch()">Enviar resposta e abrir Sala de 5 Minutos</button>
       `;
     }
 
@@ -1636,7 +1693,6 @@
         return showAlert("Sua resposta não pode conter links, @, telefones ou redes sociais.");
       }
       const currentProfile = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
-      showAlert("Match enviado para " + currentProfile.nome + "! Abrindo sua sala de 5 minutos...", "success");
       if (input) input.value = "";
       openOrCreateChatRoom(currentProfile.nome, ans);
     };
@@ -1811,11 +1867,12 @@
     }
 
     // =========================================================================
-    // 10. ETAPA 4: SALA DE 5 MINUTOS, ANTI-VÁCUO E SEGURANÇA FÍSICA
+    // 10. SALA DE 5 MINUTOS EM JANELA DIRETA + ENCERRAMENTO AUTOMÁTICO ANTI-VÁCUO
     // =========================================================================
-    const chatSection = document.getElementById("chatSection");
+    const chatModalOverlay = document.getElementById("chatModalOverlay");
     const chatMessages = document.getElementById("chatMessages");
     const timerDisplay = document.getElementById("timerDisplay");
+    const vacuoTimerDisplay = document.getElementById("vacuoTimerDisplay");
     const chatInput = document.getElementById("chatInput");
 
     function updateActiveRoomsCounter() {
@@ -1828,14 +1885,13 @@
     }
 
     function openOrCreateChatRoom(partnerName, revealAnswer = "") {
-      chatSection.classList.remove("hidden");
+      chatModalOverlay.classList.remove("hidden");
 
       const existing = activeRooms.find((r) => r.partner === partnerName && r.status === "ativa");
       if (existing) {
         currentRoomId = existing.id;
         renderRoomsBar();
         renderActiveRoomView();
-        chatSection.scrollIntoView({ behavior: "smooth" });
         return;
       }
 
@@ -1856,11 +1912,10 @@
         partner: partnerName,
         icebreaker: tema,
         secondsRemaining: 300,
+        vacuoRemaining: VACUO_TIMEOUT_SECONDS,
         status: "ativa",
-        lastActivityAt: Date.now(),
-        vacuoWarningSent: false,
         messages: [
-          { text: "Conexão iniciada! Vocês têm 5 minutos para conversar com respeito e objetividade.", type: "system" }
+          { text: "Conexão iniciada! Vocês têm 5 minutos para conversar. Sem mensagem em 1 min 30s, a sala fecha automaticamente.", type: "system" }
         ]
       };
 
@@ -1875,7 +1930,6 @@
       renderRoomsBar();
       renderActiveRoomView();
       ensureChatTicker();
-      chatSection.scrollIntoView({ behavior: "smooth" });
     }
 
     function renderRoomsBar() {
@@ -1908,10 +1962,14 @@
       const sec = String(room.secondsRemaining % 60).padStart(2, "0");
       timerDisplay.textContent = `${min}:${sec}`;
 
-      const isActive = room.status === "ativa" && room.secondsRemaining > 0;
+      const vMin = String(Math.floor(room.vacuoRemaining / 60)).padStart(2, "0");
+      const vSec = String(room.vacuoRemaining % 60).padStart(2, "0");
+      vacuoTimerDisplay.textContent = `Anti-vácuo: ${vMin}:${vSec}`;
+
+      const isActive = room.status === "ativa" && room.secondsRemaining > 0 && room.vacuoRemaining > 0;
       chatInput.disabled = !isActive;
       document.getElementById("chatRoomStatus").textContent = isActive
-        ? "Em andamento • Anti-vácuo ativo"
+        ? "Em andamento • Encerra automático se ficar 90s sem mensagem"
         : "Sala encerrada";
 
       chatMessages.innerHTML = "";
@@ -1927,38 +1985,35 @@
     function ensureChatTicker() {
       if (chatTickerInterval) return;
       chatTickerInterval = setInterval(() => {
-        const now = Date.now();
         let anyChanged = false;
 
         activeRooms.forEach((room) => {
           if (room.status !== "ativa") return;
-          if (room.secondsRemaining > 0) {
-            room.secondsRemaining--;
-            anyChanged = true;
 
-            // Aviso anti-vácuo após 60 segundos sem interação
-            const idleSeconds = Math.floor((now - room.lastActivityAt) / 1000);
-            if (idleSeconds >= 60 && !room.vacuoWarningSent) {
-              room.vacuoWarningSent = true;
-              room.messages.push({
-                text: "Aviso anti-vácuo: o tempo está correndo! Responda ou encerre com educação para liberar espaço.",
-                type: "system"
-              });
-            }
+          if (room.secondsRemaining > 0) room.secondsRemaining--;
+          if (room.vacuoRemaining > 0) room.vacuoRemaining--;
+          anyChanged = true;
 
-            if (room.secondsRemaining <= 0) {
-              room.status = "encerrada";
-              room.messages.push({
-                text: "Os 5 minutos terminaram! Obrigado por participar do Papo5.",
-                type: "system"
-              });
-              updateActiveRoomsCounter();
-              renderRoomsBar();
-            }
+          if (room.vacuoRemaining <= 0 && room.status === "ativa") {
+            room.status = "encerrada";
+            room.messages.push({
+              text: "Conversa encerrada automaticamente pela regra anti-vácuo (1 min e 30 seg sem atividade).",
+              type: "system"
+            });
+            updateActiveRoomsCounter();
+            renderRoomsBar();
+          } else if (room.secondsRemaining <= 0 && room.status === "ativa") {
+            room.status = "encerrada";
+            room.messages.push({
+              text: "Os 5 minutos terminaram! Obrigado por participar do Papo5.",
+              type: "system"
+            });
+            updateActiveRoomsCounter();
+            renderRoomsBar();
           }
         });
 
-        if (anyChanged) {
+        if (anyChanged && !chatModalOverlay.classList.contains("hidden")) {
           renderActiveRoomView();
         }
       }, 1000);
@@ -1967,6 +2022,10 @@
     document.getElementById("btnStartChat").addEventListener("click", () => {
       const p = DEMO_PROFILES[discoverIndex % DEMO_PROFILES.length];
       openOrCreateChatRoom(p.nome);
+    });
+
+    document.getElementById("btnMinimizeChat").addEventListener("click", () => {
+      chatModalOverlay.classList.add("hidden");
     });
 
     document.getElementById("btnPoliteEndChat").addEventListener("click", () => {
@@ -2018,7 +2077,7 @@
     document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const room = getCurrentRoom();
-      if (!room || room.status !== "ativa" || room.secondsRemaining <= 0) return;
+      if (!room || room.status !== "ativa" || room.secondsRemaining <= 0 || room.vacuoRemaining <= 0) return;
 
       const text = chatInput.value.trim();
       if (!text) return;
@@ -2029,8 +2088,7 @@
       }
 
       room.messages.push({ text, type: "me" });
-      room.lastActivityAt = Date.now();
-      room.vacuoWarningSent = false;
+      room.vacuoRemaining = VACUO_TIMEOUT_SECONDS;
       chatInput.value = "";
       renderActiveRoomView();
     });
