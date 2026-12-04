@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff5a36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Papo5" />
   <title>Papo5 — Conexões Reais em 5 Minutos</title>
   <style>
     :root {
@@ -28,30 +31,34 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top right, rgba(255, 90, 54, 0.14), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.10), transparent 42%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 14px 48px;
+      justify-content: center;
+      padding: 16px;
     }
 
     .container {
       width: 100%;
-      max-width: 780px;
+      max-width: 920px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 18px;
+      padding: 12px 18px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      margin-bottom: 20px;
-      gap: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -59,6 +66,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-badge {
@@ -74,6 +82,23 @@
     .brand-sub {
       color: var(--muted);
       font-size: 0.88rem;
+    }
+
+    .age-pill {
+      background: rgba(255, 90, 54, 0.16);
+      border: 1px solid rgba(255, 90, 54, 0.5);
+      color: #ffb4a2;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .user-bar {
@@ -138,8 +163,64 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .launch-banner {
+      background: rgba(255, 90, 54, 0.12);
+      border: 1px solid rgba(255, 90, 54, 0.45);
+      color: #ffd6cc;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-highlights {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .hero-highlights li {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .install-row {
+      margin-top: 14px;
+    }
+
+    .install-tip {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.45;
     }
 
     h1, h2, h3 {
@@ -148,14 +229,14 @@
 
     p {
       color: var(--muted);
-      line-height: 1.55;
-      margin-bottom: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
     }
 
     .tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
@@ -168,6 +249,7 @@
       padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
+      flex: 1;
     }
 
     .tab-btn.active {
@@ -176,14 +258,14 @@
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input[type="text"],
@@ -191,20 +273,20 @@
     input[type="password"],
     input[type="number"] {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .checkbox-row {
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      margin-bottom: 10px;
-      font-size: 0.86rem;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -236,7 +318,7 @@
 
     .grid-plans {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
       margin-top: 12px;
     }
@@ -376,6 +458,31 @@
     .hidden {
       display: none !important;
     }
+
+    @media (max-width: 780px) {
+      body {
+        justify-content: flex-start;
+        padding: 12px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .user-bar .btn,
+      .header-actions .btn {
+        width: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -384,67 +491,89 @@
       <div class="brand">
         <div class="brand-badge">PAPO 5</div>
         <div class="brand-sub">Conexões reais em 5 minutos</div>
+        <span class="age-pill">+18 EXCLUSIVO</span>
       </div>
-      <div id="userBar" class="user-bar hidden">
-        <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
-        <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
-        <button id="btnLogout" class="btn btn-secondary btn-sm">Sair</button>
+      <div class="header-actions">
+        <button id="btnInstallHeader" class="btn btn-secondary btn-sm" type="button">Instalar no Celular</button>
+        <div id="userBar" class="user-bar hidden">
+          <span id="badgeNivel" class="pill">Visitante (Nível 0)</span>
+          <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
+          <button id="btnLogout" class="btn btn-secondary btn-sm">Sair</button>
+        </div>
       </div>
     </header>
 
     <div id="globalAlert" class="alert"></div>
 
-    <!-- TELA DE ACESSO (LOGIN / CADASTRO) -->
+    <!-- TELA INICIAL DE APRESENTAÇÃO E ACESSO -->
     <section id="authSection" class="card">
-      <h1>Bem-vindo ao Papo5</h1>
-      <p>Conversas reais, objetivas e sem enrolação. Crie sua conta ou entre para acessar a sala de 5 minutos e seu Passaporte de Conexões.</p>
+      <div class="hero-grid">
+        <div>
+          <div class="launch-banner">
+            Lançamento! Faça o seu cadastro gratuitamente no aplicativo de relacionamentos mais justo e seguro que existiu até hoje!
+          </div>
+          <h1 class="hero-title">Encontros de verdade começam com uma conversa objetiva.</h1>
+          <p>Sem joguinhos, sem enrolação e com foco em quem quer trocar ideia real em 5 minutos.</p>
+          <ul class="hero-highlights">
+            <li>⏱️ <strong>5 minutos de conversa real</strong> com tema quebra-gelo</li>
+            <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com regras claras de respeito</li>
+            <li>🏆 <strong>Evolução por conquistas</strong> no seu Passaporte Papo5</li>
+          </ul>
+          <div class="install-row">
+            <button id="btnInstallHero" class="btn btn-secondary" type="button">📲 Instalar no Celular</button>
+            <div id="installGuideBox" class="install-tip hidden"></div>
+          </div>
+        </div>
 
-      <div class="tabs">
-        <button id="tabLogin" class="tab-btn active" type="button">Entrar</button>
-        <button id="tabRegister" class="tab-btn" type="button">Criar Conta (+18)</button>
+        <div>
+          <div class="tabs">
+            <button id="tabLogin" class="tab-btn active" type="button">Entrar</button>
+            <button id="tabRegister" class="tab-btn" type="button">Criar Conta (+18)</button>
+          </div>
+
+          <!-- Form Login -->
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">E-mail (use o mesmo e-mail das compras na Kiwify)</label>
+              <input type="email" id="loginEmail" required placeholder="seuemail@exemplo.com" />
+            </div>
+            <div class="form-group">
+              <label for="loginPass">Senha</label>
+              <input type="password" id="loginPass" required placeholder="Sua senha" />
+            </div>
+            <button type="submit" class="btn">Entrar no Papo5</button>
+          </form>
+
+          <!-- Form Cadastro -->
+          <form id="registerForm" class="hidden">
+            <div class="form-group">
+              <label for="regName">Como quer ser chamado(a)?</label>
+              <input type="text" id="regName" required placeholder="Seu nome ou apelido" />
+            </div>
+            <div class="form-group">
+              <label for="regEmail">E-mail (use o mesmo e-mail da Kiwify para liberar seus selos automaticamente)</label>
+              <input type="email" id="regEmail" required placeholder="seuemail@exemplo.com" />
+            </div>
+            <div class="form-group">
+              <label for="regAge">Sua idade (mínimo 18 anos)</label>
+              <input type="number" id="regAge" min="18" max="120" required placeholder="Ex: 28" />
+            </div>
+            <div class="form-group">
+              <label for="regPass">Crie uma senha (mínimo 6 caracteres)</label>
+              <input type="password" id="regPass" minlength="6" required placeholder="******" />
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="regAgeCheck" required />
+              <label for="regAgeCheck">Declaro ter 18 anos ou mais.</label>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="regLgpdCheck" required />
+              <label for="regLgpdCheck">Concordo com os Termos de Uso e Política de Privacidade (LGPD).</label>
+            </div>
+            <button type="submit" class="btn">Criar minha conta gratuita</button>
+          </form>
+        </div>
       </div>
-
-      <!-- Form Login -->
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginEmail">E-mail (use o mesmo e-mail das compras na Kiwify)</label>
-          <input type="email" id="loginEmail" required placeholder="seuemail@exemplo.com" />
-        </div>
-        <div class="form-group">
-          <label for="loginPass">Senha</label>
-          <input type="password" id="loginPass" required placeholder="Sua senha" />
-        </div>
-        <button type="submit" class="btn">Entrar no Papo5</button>
-      </form>
-
-      <!-- Form Cadastro -->
-      <form id="registerForm" class="hidden">
-        <div class="form-group">
-          <label for="regName">Como quer ser chamado(a)?</label>
-          <input type="text" id="regName" required placeholder="Seu nome ou apelido" />
-        </div>
-        <div class="form-group">
-          <label for="regEmail">E-mail (use o mesmo e-mail da Kiwify para liberar seus selos automaticamente)</label>
-          <input type="email" id="regEmail" required placeholder="seuemail@exemplo.com" />
-        </div>
-        <div class="form-group">
-          <label for="regAge">Sua idade (mínimo 18 anos)</label>
-          <input type="number" id="regAge" min="18" max="120" required placeholder="Ex: 28" />
-        </div>
-        <div class="form-group">
-          <label for="regPass">Crie uma senha (mínimo 6 caracteres)</label>
-          <input type="password" id="regPass" minlength="6" required placeholder="******" />
-        </div>
-        <div class="checkbox-row">
-          <input type="checkbox" id="regAgeCheck" required />
-          <label for="regAgeCheck">Declaro ter 18 anos ou mais.</label>
-        </div>
-        <div class="checkbox-row">
-          <input type="checkbox" id="regLgpdCheck" required />
-          <label for="regLgpdCheck">Concordo com os Termos de Uso e Política de Privacidade (LGPD).</label>
-        </div>
-        <button type="submit" class="btn">Criar minha conta gratuita</button>
-      </form>
     </section>
 
     <!-- PAINEL PRINCIPAL LOGADO -->
@@ -578,6 +707,11 @@
     const loginForm = document.getElementById("loginForm");
     const registerForm = document.getElementById("registerForm");
 
+    const btnInstallHeader = document.getElementById("btnInstallHeader");
+    const btnInstallHero = document.getElementById("btnInstallHero");
+    const installGuideBox = document.getElementById("installGuideBox");
+    let deferredInstallPrompt = null;
+
     let currentUserDocRef = null;
     let unsubscribeUserSnapshot = null;
     let chatTimerInterval = null;
@@ -598,6 +732,40 @@
         globalAlert.className = "alert";
       }, 6000);
     }
+
+    // Instalação no celular (PWA prompt quando disponível + instrução simples por aparelho)
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      btnInstallHeader.textContent = "Instalar App";
+      btnInstallHero.textContent = "📲 Instalar Papo5 no Celular";
+    });
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showAlert("Instalação iniciada! Procure o ícone do Papo5 no seu celular.", "success");
+        }
+        return;
+      }
+
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      installGuideBox.classList.remove("hidden");
+      if (isIos) {
+        installGuideBox.innerHTML =
+          "<strong>No iPhone/iPad (Safari):</strong> toque no botão de <strong>Compartilhar</strong> (quadrado com seta) e depois em <strong>Adicionar à Tela de Início</strong>.";
+      } else {
+        installGuideBox.innerHTML =
+          "<strong>No Celular:</strong> abra o menu do navegador (<strong>⋮</strong> ou <strong>⋯</strong>) e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>.";
+      }
+    }
+
+    btnInstallHeader.addEventListener("click", handleInstallClick);
+    btnInstallHero.addEventListener("click", handleInstallClick);
 
     // Alternar abas Entrar / Criar Conta
     tabLogin.addEventListener("click", () => {
@@ -650,7 +818,6 @@
         const cred = await auth.createUserWithEmailAndPassword(email, pass);
         await cred.user.updateProfile({ displayName: nome });
 
-        // Cria documento na coleção 'users' no formato compatível com o Webhook Kiwify
         await db.collection("users").doc(cred.user.uid).set({
           nome: nome,
           email: email,
@@ -697,7 +864,6 @@
       document.getElementById("welcomeTitle").textContent =
         "Olá, " + (user.displayName || emailLower.split("@")[0]) + "!";
 
-      // Procura documento pelo e-mail (para aproveitar eventual documento criado antes, como o de teste)
       const querySnap = await db.collection("users").where("email", "==", emailLower).limit(1).get();
 
       if (!querySnap.empty) {
@@ -716,7 +882,6 @@
         });
       }
 
-      // Escuta em tempo real qualquer atualização gravada pelo Apps Script (Webhook Kiwify)
       unsubscribeUserSnapshot = currentUserDocRef.onSnapshot((docSnap) => {
         if (!docSnap.exists) return;
         const data = docSnap.data();
@@ -755,12 +920,10 @@
       document.getElementById("passportSummary").textContent =
         "Status atual: " + nomeAtual + (ativa ? " • Assinatura Clube Fidelidade Ativa." : " • Plano gratuito ativo.");
 
-      // Atualiza botões dos 3 Selos
       updateSeloCard("cardNivel1", "actionNivel1", nivel >= 1, "Adquirir Selo Quebra-Gelo", buildCheckoutUrl(KIWIFY_LINKS.nivel1, email));
       updateSeloCard("cardNivel2", "actionNivel2", nivel >= 2, "Adquirir Selo Bom de Papo", buildCheckoutUrl(KIWIFY_LINKS.nivel2, email));
       updateSeloCard("cardNivel3", "actionNivel3", nivel >= 3, "Adquirir Selo Conexão Real", buildCheckoutUrl(KIWIFY_LINKS.nivel3, email));
 
-      // Atualiza card da Assinatura Mensal Clube Fidelidade
       const cardFid = document.getElementById("cardFidelidade");
       const actionFid = document.getElementById("actionFidelidade");
       if (ativa) {
