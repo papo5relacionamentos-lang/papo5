@@ -1531,10 +1531,242 @@
         return;
       }
       if (!installGuideBox.classList.contains("hidden")) {
-        installGuideBox.classList.add("hidden");
-        return;
-      }
-      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
       installGuideBox.classList.remove("hidden");
       installGuideBox.innerHTML = isIos
-        ? "<strong>No iPhone/iPad (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. <button type='button' class='btn
+        ? "<strong>No iPhone/iPad (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. <button type='button' class='btn btn-secondary btn-sm' onclick=\"document.getElementById('installGuideBox').classList.add('hidden')\">Fechar</button>"
+        : "<strong>No Celular:</strong> abra o menu do navegador (<strong>⋮</strong> ou <strong>⋯</strong>) e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar aplicativo</strong>. <button type='button' class='btn btn-secondary btn-sm' onclick=\"document.getElementById('installGuideBox').classList.add('hidden')\">Fechar</button>";
+    }
+
+    btnInstallHeader.addEventListener("click", handleInstallClick);
+    btnInstallHero.addEventListener("click", handleInstallClick);
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitLogin");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      if (!email || !pass) return showAlert("Digite seu e-mail e sua senha.");
+      btn.disabled = true;
+      btn.textContent = "Entrando...";
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        showAlert("Erro ao entrar (" + err.code + "): confira seu e-mail e senha.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar no Papo5";
+      }
+    });
+
+    document.getElementById("btnResetPassword").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      if (!email) return showAlert("Digite seu e-mail acima e clique novamente em 'Esqueci minha senha / Redefinir senha'.");
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showAlert("Enviamos o link de redefinição de senha para " + email + " (veja também o spam).", "success");
+      } catch (err) {
+        showAlert("Não foi possível enviar o e-mail (" + err.code + ").");
+      }
+    });
+
+    function calculateAgeFromDate(dateStr) {
+      if (!dateStr) return null;
+      const birth = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(birth.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    registerForm.addEventListener("submit", async (e) => { 
+
+      
+      e.preventDefault();
+      const nome = document.getElementById("regQuickName").value.trim();
+      const birth = document.getElementById("regQuickBirth").value;
+      const idade = calculateAgeFromDate(birth);
+      const email = document.getElementById("regQuickEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regQuickPass").value;
+      const lgpdOk = document.getElementById("regQuickLgpd").checked;
+
+      if (idade === null || idade < 18) return showAlert("Acesso exclusivo para maiores de 18 anos.");
+      if (!lgpdOk) return showAlert("Marque o aceite de +18 e LGPD.");
+      if (hasForbiddenContactOrLink(nome)) return showAlert("Não use links ou redes sociais no nome.");
+
+      const pendingRef = getPendingReferrerUid();
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: nome });
+        const validReferrer = pendingRef && pendingRef !== cred.user.uid ? pendingRef : null;
+        await db.collection("users").doc(cred.user.uid).set({
+          nome, email, dataNascimento: birth, idade, lgpdAceito: true,
+          nivelPassaporte: 0, assinaturaAtiva: false, mesesAssinatura: 0, reportsCount: 0,
+          indicadoPor: validReferrer, indicacaoValidada: false,
+          indicacoesValidasPrimeiroMes: 0, mesesBonusPromocao: 0,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        try { await cred.user.sendEmailVerification(); } catch (_) {}
+        try { sessionStorage.removeItem("papo5_ref_uid"); } catch (_) {}
+        showAlert("Conta criada! Enviamos um link de confirmação para o seu e-mail.", "success");
+      } catch (err) {
+        showAlert("Erro ao criar conta: " + err.message);
+      }
+    });function getCreatedAtMillis(data) {
+      if (!data || !data.criadoEm) return Date.now();
+      if (typeof data.criadoEm.toMillis === "function") return data.criadoEm.toMillis();
+      if (data.criadoEm.seconds) return data.criadoEm.seconds * 1000;
+      return Date.now();
+    }
+
+    function getBonusExpiryMillis(data) {
+      if (!data || !data.fidelidadeExpiraEm) return 0;
+      if (typeof data.fidelidadeExpiraEm.toMillis === "function") return data.fidelidadeExpiraEm.toMillis();
+      if (data.fidelidadeExpiraEm.seconds) return data.fidelidadeExpiraEm.seconds * 1000;
+      return Number(data.fidelidadeExpiraEm) || 0;
+    }
+
+    async function validateReferralIfEmailVerified(user, userData) {
+      if (!user || !user.emailVerified || !userData) return;
+      if (userData.indicacaoValidada || !userData.indicadoPor) return;
+      const referrerUid = String(userData.indicadoPor).trim();
+      if (!referrerUid || referrerUid === user.uid) return;
+
+      const referrerRef = db.collection("users").doc(referrerUid);
+      const referralLedgerRef = referrerRef.collection("referrals").doc(user.uid);
+
+      await db.runTransaction(async (tx) => {
+        const currentDoc = await tx.get(currentUserDocRef);
+        if (!currentDoc.exists || (currentDoc.data() || {}).indicacaoValidada) return;
+        const referrerDoc = await tx.get(referrerRef);
+        if (!referrerDoc.exists) {
+          tx.set(currentUserDocRef, { indicacaoValidada: true }, { merge: true });
+          return;
+        }
+        const refData = referrerDoc.data() || {};
+        const withinFirstMonth = (Date.now() - getCreatedAtMillis(refData)) <= FIRST_MONTH_WINDOW_MS;
+
+        tx.set(referralLedgerRef, {
+          referredUid: user.uid, referredEmail: user.email || "",
+          validadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+          dentroDoPrimeiroMes: withinFirstMonth
+        }, { merge: true });
+
+        tx.set(currentUserDocRef, {
+          indicacaoValidada: true,
+          indicacaoValidadaEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        if (withinFirstMonth) {
+          const nextCount = Number(refData.indicacoesValidasPrimeiroMes || 0) + 1;
+          const prevBonusMonths = Number(refData.mesesBonusPromocao || 0);
+          const earnedBonusMonths = Math.floor(nextCount / REFERRAL_GOAL_PER_MONTH);
+          const extraMonths = Math.max(0, earnedBonusMonths - prevBonusMonths);
+          const refUpdates = { indicacoesValidasPrimeiroMes: nextCount };
+          if (extraMonths > 0) {
+            const baseMs = Math.max(Date.now(), getBonusExpiryMillis(refData));
+            refUpdates.mesesBonusPromocao = earnedBonusMonths;
+            refUpdates.assinaturaAtiva = true;
+            refUpdates.fidelidadeExpiraEm = new Date(baseMs + extraMonths * BONUS_MONTH_MS);
+          }
+          tx.set(referrerRef, refUpdates, { merge: true });
+        }
+      });
+    }
+
+    function renderEmailVerificationBanner(user) {
+      const banner = document.getElementById("emailVerifyBanner");
+      banner.classList.toggle("hidden", !user || user.emailVerified);
+    }
+
+    document.getElementById("btnResendVerifyEmail").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      try {
+        await user.sendEmailVerification();
+        showAlert("E-mail de confirmação reenviado! Veja caixa de entrada e spam.", "success");
+      } catch (err) {
+        showAlert("Aguarde um pouco para reenviar o e-mail (" + err.code + ").");
+      }
+    });
+
+    document.getElementById("btnCheckEmailVerified").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      await user.reload();
+      renderEmailVerificationBanner(user);
+      if (user.emailVerified) {
+        await validateReferralIfEmailVerified(user, currentUserData);
+        showAlert("E-mail verificado com sucesso! Sua conta já pode contar e receber indicações.", "success");
+      } else {
+        showAlert("Seu e-mail ainda não foi verificado. Clique no link enviado para " + user.email + ".");
+      }
+    });
+
+    function renderReferralCard(data) {
+      const user = auth.currentUser;
+      const uid = user ? user.uid : "";
+      document.getElementById("myReferralLinkInput").value = uid
+        ? `${window.location.origin}/?ref=${encodeURIComponent(uid)}`
+        : "https://www.papo5.com.br/";
+
+      const remainingMs = Math.max(0, FIRST_MONTH_WINDOW_MS - Math.max(0, Date.now() - getCreatedAtMillis(data)));
+      const daysLeft = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+      const daysPill = document.getElementById("referralDaysLeftPill");
+      if (daysLeft > 0) {
+        daysPill.textContent = `1.º mês: ${daysLeft} dia(s) restante(s)`;
+        daysPill.className = "pill gold";
+      } else {
+        daysPill.textContent = "Janela do 1.º mês encerrada";
+        daysPill.className = "pill";
+      }
+
+      const validCount = Number((data && data.indicacoesValidasPrimeiroMes) || 0);
+      const inCurrentCycle = validCount % REFERRAL_GOAL_PER_MONTH;
+      document.getElementById("referralProgressText").textContent =
+        `${validCount} amigo(s) validado(s) no 1.º mês • Meta atual: ${inCurrentCycle} / ${REFERRAL_GOAL_PER_MONTH}`;
+      document.getElementById("referralProgressBar").style.width =
+        Math.min(100, Math.round((inCurrentCycle / REFERRAL_GOAL_PER_MONTH) * 100)) + "%";
+
+      const bonusMonths = Number((data && data.mesesBonusPromocao) || 0);
+      const expMs = getBonusExpiryMillis(data);
+      const bonusSummary = document.getElementById("referralBonusSummary");
+      if (bonusMonths > 0 && expMs > Date.now()) {
+        bonusSummary.textContent = `★ ${bonusMonths} mês(es) grátis ativo(s) até ${new Date(expMs).toLocaleDateString("pt-BR")}`;
+      } else if (bonusMonths > 0) {
+        bonusSummary.textContent = `${bonusMonths} mês(es) promocional(ais) conquistado(s)`;
+      } else {
+        bonusSummary.textContent = `Faltam ${REFERRAL_GOAL_PER_MONTH - inCurrentCycle} amigo(s) para ganhar 1 mês grátis`;
+      }
+    }
+ document.getElementById("btnCopyReferralLink").addEventListener("click", async () => {       
+      const input = document.getElementById("myReferralLinkInput");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        showAlert("Link de convite copiado! Compartilhe com seus amigos para somar no seu 1.º mês.", "success");
+      } catch (_) {
+        input.select();
+        document.execCommand("copy");
+        showAlert("Link de convite copiado!", "success");
+      }
+    });
+
+    </script>
+</body>
+</html>
