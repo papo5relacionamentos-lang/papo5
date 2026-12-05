@@ -180,7 +180,6 @@
       padding: 7px 12px;
       font-size: 0.82rem;
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -388,7 +387,6 @@
       font-size: 0.84rem;
       line-height: 1.45;
     }
-
     h1, h2, h3 { margin-bottom: 10px; }
     p { color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
 
@@ -914,7 +912,6 @@
         </div>
       </div>
     </section>
-
     <!-- PAINEL PRINCIPAL LOGADO -->
     <main id="appSection" class="hidden">
       <!-- AVISO DE VERIFICAÇÃO DE E-MAIL (NECESSÁRIO PARA VALIDAR INDICAÇÕES) -->
@@ -1145,7 +1142,6 @@
           </div>
         </form>
       </section>
-
       <!-- RESUMO DO PERFIL CADASTRADO -->
       <section id="myProfileSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1314,7 +1310,6 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
-
     // =========================================================================
     // 2. CONFIGURAÇÃO DE MONETIZAÇÃO (ETAPA 5) E PROMOÇÃO INAUGURAL
     // =========================================================================
@@ -1330,7 +1325,6 @@
       fidelidade: "https://pay.kiwify.com.br/uOdficX"
     };
 
-    // Captura código de indicação na URL (?ref=UID)
     const urlParams = new URLSearchParams(window.location.search);
     const incomingRefUid = (urlParams.get("ref") || "").trim();
     if (incomingRefUid) {
@@ -1503,7 +1497,6 @@
     renderChoiceGroup("seekEthnicityChecks", SEEK_ETHNICITIES, "checkbox", "profSeekEthnicity");
     renderChoiceGroup("intentChecks", INTENTIONS, "checkbox", "profIntent", 3);
 
-    // Exibe aviso se entrou via link de indicação
     (function initReferralNotice() {
       const refUid = getPendingReferrerUid();
       const notice = document.getElementById("referralNoticeAuth");
@@ -1514,7 +1507,7 @@
     })();
 
     // =========================================================================
-    // 5. INSTALAÇÃO NO CELULAR
+    // 5. INSTALAÇÃO NO CELULAR, LOGIN, CADASTRO E PROMOÇÃO INAUGURAL
     // =========================================================================
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
@@ -1531,7 +1524,10 @@
         return;
       }
       if (!installGuideBox.classList.contains("hidden")) {
-        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+        installGuideBox.classList.add("hidden");
+        return;
+      }
+      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
       installGuideBox.classList.remove("hidden");
       installGuideBox.innerHTML = isIos
         ? "<strong>No iPhone/iPad (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. <button type='button' class='btn btn-secondary btn-sm' onclick=\"document.getElementById('installGuideBox').classList.add('hidden')\">Fechar</button>"
@@ -1595,9 +1591,7 @@
       return age;
     }
 
-    registerForm.addEventListener("submit", async (e) => { 
-
-      
+    registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nome = document.getElementById("regQuickName").value.trim();
       const birth = document.getElementById("regQuickBirth").value;
@@ -1628,7 +1622,9 @@
       } catch (err) {
         showAlert("Erro ao criar conta: " + err.message);
       }
-    });function getCreatedAtMillis(data) {
+    });
+
+    function getCreatedAtMillis(data) {
       if (!data || !data.criadoEm) return Date.now();
       if (typeof data.criadoEm.toMillis === "function") return data.criadoEm.toMillis();
       if (data.criadoEm.seconds) return data.criadoEm.seconds * 1000;
@@ -1755,7 +1751,8 @@
         bonusSummary.textContent = `Faltam ${REFERRAL_GOAL_PER_MONTH - inCurrentCycle} amigo(s) para ganhar 1 mês grátis`;
       }
     }
- document.getElementById("btnCopyReferralLink").addEventListener("click", async () => {       
+
+    document.getElementById("btnCopyReferralLink").addEventListener("click", async () => {
       const input = document.getElementById("myReferralLinkInput");
       try {
         await navigator.clipboard.writeText(input.value);
@@ -1766,10 +1763,790 @@
         showAlert("Link de convite copiado!", "success");
       }
     });
-      </script>
-</body>
-</html>
 
-    </script>
+    // =========================================================================
+    // 6. SESSÃO, PERFIL, DENÚNCIAS E EXCLUSÃO LGPD
+    // =========================================================================
+    auth.onAuthStateChanged(async (user) => {
+      if (unsubscribeUserSnapshot) { unsubscribeUserSnapshot(); unsubscribeUserSnapshot = null; }
+      if (unsubscribeDiscoverSnapshot) { unsubscribeDiscoverSnapshot(); unsubscribeDiscoverSnapshot = null; }
+      if (isAutoDeletingAccount) return;
+
+      if (user) {
+        authSection.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        userBar.classList.remove("hidden");
+        document.getElementById("userEmailDisplay").textContent = user.email;
+        renderEmailVerificationBanner(user);
+        startDiscoverListener(user.uid);
+
+        currentUserDocRef = db.collection("users").doc(user.uid);
+        unsubscribeUserSnapshot = currentUserDocRef.onSnapshot(async (snap) => {
+          if (!snap.exists) {
+            currentUserData = { nome: user.displayName || "Usuário" };
+            renderUserUI(currentUserData);
+            return;
+          }
+          currentUserData = snap.data() || {};
+          await validateReferralIfEmailVerified(user, currentUserData);
+          const reportsCount = Number(currentUserData.reportsCount || 0);
+          if (reportsCount >= MAX_REPORTS_BEFORE_DELETE) {
+            await handleThirdStrikeAutoDelete(user);
+            return;
+          }
+          renderUserUI(currentUserData);
+        });
+      } else {
+        currentUserDocRef = null;
+        currentUserData = null;
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userBar.classList.add("hidden");
+        profileEditorSection.classList.add("hidden");
+        document.getElementById("myProfileSection").classList.add("hidden");
+        document.getElementById("emailVerifyBanner").classList.add("hidden");
+        document.getElementById("reportWarningBanner").classList.add("hidden");
+        activeRooms = [];
+        currentRoomId = null;
+        stopChatTicker();
+        document.getElementById("chatModalOverlay").classList.add("hidden");
+      }
+    });
+
+    function renderReportWarningBanner(reportsCount) {
+      const banner = document.getElementById("reportWarningBanner");
+      if (reportsCount === 1) {
+        banner.innerHTML = "⚠️ <strong>Atenção (1.ª denúncia recebida):</strong> Seu perfil recebeu 1 denúncia de conduta. Mantenha o respeito nas conversas: na <strong>3.ª denúncia</strong>, sua conta e dados são excluídos automaticamente pela política de segurança do Papo5.";
+        banner.classList.remove("hidden");
+      } else if (reportsCount === 2) {
+        banner.innerHTML = "🚨 <strong>Aviso Crítico (2.ª denúncia recebida):</strong> Seu perfil já soma 2 denúncias. Mais <strong>1 denúncia</strong> resultará na <strong>exclusão automática da sua conta</strong> e remoção dos seus dados.";
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+      }
+    }
+
+    async function deleteFirestoreUserData(uid) {
+      try {
+        const refSnap = await db.collection("users").doc(uid).collection("referrals").get();
+        const batch = db.batch();
+        refSnap.docs.forEach((d) => batch.delete(d.ref));
+        batch.delete(db.collection("users").doc(uid));
+        await batch.commit();
+      } catch (_) {
+        await db.collection("users").doc(uid).delete().catch(() => {});
+      }
+    }
+
+    async function handleThirdStrikeAutoDelete(user) {
+      if (isAutoDeletingAccount) return;
+      isAutoDeletingAccount = true;
+      try {
+        await deleteFirestoreUserData(user.uid);
+        await user.delete();
+        showAlert("Sua conta foi encerrada e seus dados removidos após atingir o limite de 3 denúncias.");
+      } catch (_) {
+        try { await auth.signOut(); } catch (__) {}
+        showAlert("Sua conta atingiu o limite de 3 denúncias e foi encerrada pela moderação.");
+      } finally {
+        isAutoDeletingAccount = false;
+      }
+    }
+
+    function isBonusFidelityActive(data) {
+      return Boolean(data && data.mesesBonusPromocao && getBonusExpiryMillis(data) > Date.now());
+    }
+
+    function renderUserUI(data) {
+      const nome = (data && data.nome) || (auth.currentUser && auth.currentUser.displayName) || "Usuário";
+      const nivel = Number((data && data.nivelPassaporte) || 0);
+      const pagoAtivo = Boolean(data && data.assinaturaAtiva) || isBonusFidelityActive(data);
+      const meses = Number((data && data.mesesAssinatura) || 0);
+      const reportsCount = Number((data && data.reportsCount) || 0);
+
+      document.getElementById("welcomeTitle").textContent = `Olá, ${nome}!`;
+      renderReportWarningBanner(reportsCount);
+      renderReferralCard(data);
+
+      const badgeNivel = document.getElementById("badgeNivel");
+      const badgeClube = document.getElementById("badgeClube");
+      badgeNivel.classList.remove("hidden");
+
+      const nomesNiveis = {
+        0: "Acesso Gratuito",
+        1: "★ Selo Quebra-Gelo",
+        2: "★ Selo Bom de Papo",
+        3: "★ Selo Conexão Real"
+      };
+      badgeNivel.textContent = nomesNiveis[nivel] || "Acesso Gratuito";
+      if (nivel > 0) badgeNivel.classList.add("gold"); else badgeNivel.classList.remove("gold");
+
+      if (pagoAtivo) {
+        badgeClube.classList.remove("hidden");
+        if (isBonusFidelityActive(data)) {
+          badgeClube.textContent = `★ Clube Fidelidade (Promoção ${Number(data.mesesBonusPromocao)}m)`;
+        } else {
+          badgeClube.textContent = meses > 0 ? `★ Clube Fidelidade (${meses} ${meses === 1 ? "mês" : "meses"})` : "★ Clube Fidelidade";
+        }
+      } else {
+        badgeClube.classList.add("hidden");
+      }
+
+      document.getElementById("passportSummary").textContent =
+        "Cadastro gratuito ativo • Até 3 salas simultâneas de 5 minutos • Anti-vácuo de 90s.";
+
+      const completo = Boolean(data && data.perfilCompleto && data.perguntaReveladora && data.fotoPerfil);
+      document.getElementById("completeProfileBanner").classList.toggle("hidden", completo);
+
+      const myProfBox = document.getElementById("myProfileContent");
+      if (completo) {
+        const avatarHtml = data.fotoPerfil
+          ? `<img src="${escapeHtml(data.fotoPerfil)}" alt="Foto de perfil" class="photo-preview" style="float:right; margin-left:12px;" />`
+          : "";
+        myProfBox.innerHTML = `
+          ${avatarHtml}
+          <div><strong>Nome:</strong> ${escapeHtml(data.nome)} (${escapeHtml(data.idade || "")} anos) • <strong>Gênero:</strong> ${escapeHtml(data.genero || "")}</div>
+          <div><strong>Cidade/UF:</strong> ${escapeHtml(data.cidade || "")} - ${escapeHtml(data.estado || "")} • <strong>Busco:</strong> ${escapeHtml((data.buscaGeneros || []).join(", "))}</div>
+          <div><strong>Signo:</strong> ${escapeHtml(data.signo || "")} • <strong>Religião:</strong> ${escapeHtml(data.religiao || "")} • <strong>Etnia:</strong> ${escapeHtml(data.etnia || "")}</div>
+          <div><strong>Intenções:</strong> ${escapeHtml((data.intencoes || []).join(", "))}</div>
+          <div><strong>Pergunta Reveladora:</strong> "${escapeHtml(data.perguntaReveladora)}"</div>
+        `;
+      } else {
+        myProfBox.innerHTML = "Perfil ainda não concluído. Clique no botão laranja acima para preencher seus 21 campos.";
+      }
+
+      document.getElementById("passportSection").classList.toggle("hidden", !ENABLE_PASSPORT_LEVELS_UI);
+      renderPlanCard("cardNivel1", "actionNivel1", nivel >= 1, "Ativar Selo Quebra-Gelo", KIWIFY_LINKS.nivel1);
+      renderPlanCard("cardNivel2", "actionNivel2", nivel >= 2, "Ativar Selo Bom de Papo", KIWIFY_LINKS.nivel2);
+      renderPlanCard("cardNivel3", "actionNivel3", nivel >= 3, "Ativar Selo Conexão Real", KIWIFY_LINKS.nivel3);
+
+      const fidCard = document.getElementById("cardFidelidade");
+      const fidAction = document.getElementById("actionFidelidade");
+      if (pagoAtivo) {
+        fidCard.classList.add("unlocked");
+        fidAction.innerHTML = `<span class="status-badge">✓ Assinatura Ativa</span>`;
+      } else {
+        fidCard.classList.remove("unlocked");
+        fidAction.innerHTML = `<a class="btn" href="${KIWIFY_LINKS.fidelidade}" target="_blank" rel="noopener noreferrer">Assinar Clube Fidelidade</a>`;
+      }
+
+      renderRoomsBar();
+    }
+
+    function renderPlanCard(cardId, actionId, isUnlocked, btnLabel, checkoutUrl) {
+      const card = document.getElementById(cardId);
+      const action = document.getElementById(actionId);
+      if (isUnlocked) {
+        card.classList.add("unlocked");
+        action.innerHTML = `<span class="status-badge">✓ Selo Liberado</span>`;
+      } else {
+        card.classList.remove("unlocked");
+        action.innerHTML = `<a class="btn" href="${checkoutUrl}" target="_blank" rel="noopener noreferrer">${btnLabel}</a>`;
+      }
+    }
+
+    document.getElementById("btnToggleProfile").addEventListener("click", () => {
+      const sec = document.getElementById("myProfileSection");
+      sec.classList.toggle("hidden");
+      if (!sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth" });
+    });
+
+    const deleteConfirmPanel = document.getElementById("deleteConfirmPanel");
+    const deleteConfirmWord = document.getElementById("deleteConfirmWord");
+    const reauthPassGroup = document.getElementById("reauthPassGroup");
+    const deleteReauthPass = document.getElementById("deleteReauthPass");
+
+    document.getElementById("btnOpenDeleteAccount").addEventListener("click", () => {
+      deleteConfirmPanel.classList.remove("hidden");
+      deleteConfirmWord.value = "";
+      deleteReauthPass.value = "";
+      reauthPassGroup.classList.add("hidden");
+      deleteConfirmWord.focus();
+    });
+
+    document.getElementById("btnCancelDeleteAccount").addEventListener("click", () => {
+      deleteConfirmPanel.classList.add("hidden");
+      deleteConfirmWord.value = "";
+      deleteReauthPass.value = "";
+      reauthPassGroup.classList.add("hidden");
+    });
+
+    document.getElementById("btnConfirmDeleteAccount").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      if (deleteConfirmWord.value.trim() !== "EXCLUIR") {
+        return showAlert("Digite exatamente a palavra EXCLUIR em letras maiúsculas para confirmar.");
+      }
+      const btn = document.getElementById("btnConfirmDeleteAccount");
+      btn.disabled = true;
+      btn.textContent = "Excluindo...";
+      try {
+        if (!reauthPassGroup.classList.contains("hidden") && deleteReauthPass.value) {
+          const cred = firebase.auth.EmailAuthProvider.credential(user.email, deleteReauthPass.value);
+          await user.reauthenticateWithCredential(cred);
+        }
+        isAutoDeletingAccount = true;
+        if (unsubscribeUserSnapshot) { unsubscribeUserSnapshot(); unsubscribeUserSnapshot = null; }
+        await deleteFirestoreUserData(user.uid);
+        await user.delete();
+        showAlert("Sua conta e seus dados do Papo5 foram excluídos com sucesso.", "success");
+      } catch (err) {
+        isAutoDeletingAccount = false;
+        if (err && err.code === "auth/requires-recent-login") {
+          reauthPassGroup.classList.remove("hidden");
+          showAlert("Por segurança, digite sua senha atual no campo abaixo e clique em Confirmar exclusão definitiva novamente.");
+        } else {
+          showAlert("Não foi possível concluir a exclusão agora (" + (err.code || err.message) + ").");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar exclusão definitiva";
+      }
+    });
+    // =========================================================================
+    // 7. EDITOR DE PERFIL EM 3 ETAPAS (21 CAMPOS)
+    // =========================================================================
+    function openProfileEditor(stepNum = 1) {
+      profileEditorSection.classList.remove("hidden");
+      goToStep(stepNum);
+      if (currentUserData) {
+        if (currentUserData.nome && !document.getElementById("profName").value) {
+          document.getElementById("profName").value = currentUserData.nome;
+        }
+        if (currentUserData.dataNascimento && !document.getElementById("profBirthDate").value) {
+          document.getElementById("profBirthDate").value = currentUserData.dataNascimento;
+          updateAgeField();
+        }
+        if (currentUserData.fotoPerfil && !mainPhotoDataUrl) {
+          mainPhotoDataUrl = currentUserData.fotoPerfil;
+          document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+          document.getElementById("mainPhotoInfo").textContent = "Foto atual carregada.";
+        }
+        if (Array.isArray(currentUserData.galeriaFotos) && currentUserData.galeriaFotos.length > 0 && galleryDataUrls.length === 0) {
+          galleryDataUrls = [...currentUserData.galeriaFotos];
+          renderGalleryThumbs();
+        }
+      }
+      profileEditorSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("btnCompleteProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnEditFromProfile").addEventListener("click", () => openProfileEditor(1));
+    document.getElementById("btnCloseProfileEditor").addEventListener("click", () => {
+      profileEditorSection.classList.add("hidden");
+    });
+
+    function goToStep(stepNum) {
+      document.getElementById("regStep1").classList.toggle("hidden", stepNum !== 1);
+      document.getElementById("regStep2").classList.toggle("hidden", stepNum !== 2);
+      document.getElementById("regStep3").classList.toggle("hidden", stepNum !== 3);
+      document.getElementById("stepPill1").classList.toggle("active", stepNum === 1);
+      document.getElementById("stepPill2").classList.toggle("active", stepNum === 2);
+      document.getElementById("stepPill3").classList.toggle("active", stepNum === 3);
+    }
+
+    function updateAgeField() {
+      const age = calculateAgeFromDate(document.getElementById("profBirthDate").value);
+      const out = document.getElementById("profCalculatedAge");
+      if (age === null) out.value = "";
+      else if (age < 18) out.value = `${age} anos (bloqueado: +18 obrigatório)`;
+      else out.value = `${age} anos`;
+    }
+
+    document.getElementById("profBirthDate").addEventListener("change", updateAgeField);
+
+    function compressImageFile(file, maxWidth = 640, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderGalleryThumbs() {
+      const strip = document.getElementById("galleryPreview");
+      strip.innerHTML = "";
+      galleryDataUrls.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "photo-preview";
+        strip.appendChild(img);
+      });
+      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) comprimida(s) (mínimo 3, máximo 10).`;
+    }
+
+    document.getElementById("profMainPhoto").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        mainPhotoDataUrl = await compressImageFile(file, 640, 0.72);
+        document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+        document.getElementById("mainPhotoInfo").textContent = "Foto comprimida e pronta para o perfil.";
+      } catch {
+        showAlert("Não foi possível processar a foto principal.");
+      }
+    });
+
+    document.getElementById("profGalleryPhotos").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 10) return showAlert("Selecione no máximo 10 fotos para a galeria.");
+      galleryDataUrls = [];
+      for (const f of files) {
+        galleryDataUrls.push(await compressImageFile(f, 560, 0.68));
+      }
+      renderGalleryThumbs();
+    });
+
+    document.getElementById("btnQuickPolitics").addEventListener("click", () => {
+      document.getElementById("profPolitics").value = "Prefiro não comentar";
+    });
+
+    document.getElementById("btnToStep2").addEventListener("click", () => {
+      const nome = document.getElementById("profName").value.trim();
+      const birth = document.getElementById("profBirthDate").value;
+      const age = calculateAgeFromDate(birth);
+      const gender = document.querySelector("input[name='profGender']:checked");
+      const seeking = Array.from(document.querySelectorAll("input[name='profSeeking']:checked")).map((i) => i.value);
+      const city = document.getElementById("profCity").value.trim();
+      const state = document.getElementById("profState").value.trim();
+      const agePref = document.getElementById("profAgePref").value.trim();
+      const bio = document.getElementById("profBio").value.trim();
+
+      if (!nome || !birth || age === null) return showAlert("Preencha seu nome e sua data de nascimento.");
+      if (age < 18) return showAlert("O Papo5 é exclusivo para maiores de 18 anos.");
+      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (!gender) return showAlert("Selecione seu gênero.");
+      if (seeking.length === 0) return showAlert("Selecione pelo menos uma opção em 'Estou em busca de'.");
+      if (!city || !state || !agePref || !bio) return showAlert("Preencha cidade, estado, idades que prefere e sua biografia.");
+      if (hasForbiddenContactOrLink(bio) || hasForbiddenContactOrLink(nome)) {
+        return showAlert("Não é permitido incluir links, @, telefones ou menções a redes sociais.");
+      }
+      goToStep(2);
+    });
+
+    document.getElementById("btnBackToStep1").addEventListener("click", () => goToStep(1));
+
+    document.getElementById("btnToStep3").addEventListener("click", () => {
+      const zodiac = document.getElementById("profZodiac").value.trim();
+      const religion = document.getElementById("profReligion").value.trim();
+      const politics = document.getElementById("profPolitics").value.trim();
+      const team = document.getElementById("profTeam").value.trim();
+      const ethnicity = document.querySelector("input[name='profEthnicity']:checked");
+      const seekEth = Array.from(document.querySelectorAll("input[name='profSeekEthnicity']:checked")).map((i) => i.value);
+      const weight = document.getElementById("profWeight").value.trim();
+      const height = document.getElementById("profHeight").value.trim();
+      const biotype = document.getElementById("profBiotype").value.trim();
+
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) {
+        return showAlert("A galeria exige no mínimo 3 e no máximo 10 fotos.");
+      }
+      if (!zodiac || !religion || !politics || !team || !ethnicity || seekEth.length === 0 || !weight || !height || !biotype) {
+        return showAlert("Preencha todos os campos obrigatórios desta etapa.");
+      }
+      goToStep(3);
+    });
+
+    document.getElementById("btnBackToStep2").addEventListener("click", () => goToStep(2));
+
+    completeProfileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserDocRef) return;
+
+      const intents = Array.from(document.querySelectorAll("input[name='profIntent']:checked")).map((i) => i.value);
+      const revealQuestion = document.getElementById("profRevealQuestion").value.trim();
+      const lgpdOk = document.getElementById("profLgpdCheck").checked;
+      const birth = document.getElementById("profBirthDate").value;
+      const idade = calculateAgeFromDate(birth);
+
+      if (idade === null || idade < 18) return showAlert("A idade deve ser de 18 anos ou mais.");
+      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) return showAlert("Envie de 3 a 10 fotos na galeria.");
+      if (intents.length < 1 || intents.length > 3) return showAlert("Escolha de 1 a 3 intenções principais.");
+      if (!revealQuestion) return showAlert("Preencha sua Pergunta Reveladora.");
+      if (hasForbiddenContactOrLink(revealQuestion)) {
+        return showAlert("A Pergunta Reveladora não pode conter links, @, telefones ou redes sociais.");
+      }
+      if (!lgpdOk) return showAlert("Marque o aceite de +18 e dos Termos de Uso / LGPD.");
+
+      const nome = document.getElementById("profName").value.trim();
+      const gender = document.querySelector("input[name='profGender']:checked")?.value || "";
+      const seeking = Array.from(document.querySelectorAll("input[name='profSeeking']:checked")).map((i) => i.value);
+      const city = document.getElementById("profCity").value.trim();
+      const state = document.getElementById("profState").value.trim();
+      const agePref = document.getElementById("profAgePref").value.trim();
+      const bio = document.getElementById("profBio").value.trim();
+      const zodiac = document.getElementById("profZodiac").value.trim();
+      const religion = document.getElementById("profReligion").value.trim();
+      const politics = document.getElementById("profPolitics").value.trim();
+      const team = document.getElementById("profTeam").value.trim();
+      const ethnicity = document.querySelector("input[name='profEthnicity']:checked")?.value || "";
+      const seekEth = Array.from(document.querySelectorAll("input[name='profSeekEthnicity']:checked")).map((i) => i.value);
+      const weight = document.getElementById("profWeight").value.trim();
+      const height = document.getElementById("profHeight").value.trim();
+      const biotype = document.getElementById("profBiotype").value.trim();
+
+      if (!gender || !seeking.length || !city || !state || !agePref || !bio || !zodiac || !religion || !politics || !team || !ethnicity || !seekEth.length || !weight || !height || !biotype) {
+        return showAlert("Preencha todos os 21 campos obrigatórios antes de salvar.");
+      }
+
+      try {
+        await currentUserDocRef.set({
+          nome, dataNascimento: birth, idade, fotoPerfil: mainPhotoDataUrl,
+          genero: gender, buscaGeneros: seeking, cidade: city, estado: state,
+          idadesPreferidas: agePref, biografia: bio, galeriaFotos: galleryDataUrls,
+          signo: zodiac, religiao: religion, posicionamentoPolitico: politics,
+          timeFutebol: team, etnia: ethnicity, buscaEtnias: seekEth,
+          peso: weight, altura: height, biotipoPreferido: biotype,
+          intencoes: intents, perguntaReveladora: revealQuestion,
+          lgpdAceito: true, perfilCompleto: true,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        profileEditorSection.classList.add("hidden");
+        document.getElementById("myProfileSection").classList.remove("hidden");
+        showAlert("Perfil salvo com sucesso!", "success");
+      } catch (err) {
+        showAlert("Erro ao salvar perfil: " + err.message);
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => auth.signOut());
+
+    // =========================================================================
+    // 8. DESCOBERTA POR PERGUNTA REVELADORA (PERFIS REAIS + FALLBACK)
+    // =========================================================================
+    function startDiscoverListener(myUid) {
+      const badge = document.getElementById("discoverPoolBadge");
+      if (unsubscribeDiscoverSnapshot) unsubscribeDiscoverSnapshot();
+
+      unsubscribeDiscoverSnapshot = db.collection("users").limit(25).onSnapshot(
+        (snap) => {
+          const realProfiles = [];
+          snap.forEach((doc) => {
+            if (doc.id === myUid) return;
+            const d = doc.data() || {};
+            if (!d.perfilCompleto || !d.perguntaReveladora) return;
+            const loc = [d.cidade, d.estado].filter(Boolean).join(" - ") || "Brasil";
+            const ageLabel = d.idade ? `${d.nome}, ${d.idade}` : (d.nome || "Membro Papo5");
+            realProfiles.push({
+              uid: doc.id,
+              isDemo: false,
+              fotoPerfil: d.fotoPerfil || "",
+              nome: ageLabel,
+              cidade: loc,
+              intencao: Array.isArray(d.intencoes) && d.intencoes.length ? d.intencoes.join(", ") : "Conexões reais",
+              bio: d.biografia || "Perfil verificado no Papo5.",
+              pergunta: d.perguntaReveladora
+            });
+          });
+
+          if (realProfiles.length > 0) {
+            discoverProfilesList = [...realProfiles, ...DEMO_PROFILES];
+            badge.textContent = `${realProfiles.length} perfil(is) real(is) + apoio`;
+          } else {
+            discoverProfilesList = [...DEMO_PROFILES];
+            badge.textContent = "Perfis de apoio ativos";
+          }
+          discoverIndex = discoverIndex % discoverProfilesList.length;
+          renderDiscoverCard();
+        },
+        () => {
+          discoverProfilesList = [...DEMO_PROFILES];
+          badge.textContent = "Perfis de apoio ativos";
+          renderDiscoverCard();
+        }
+      );
+    }
+
+    function renderDiscoverCard() {
+      const box = document.getElementById("discoverCard");
+      if (!discoverProfilesList.length) discoverProfilesList = [...DEMO_PROFILES];
+      const p = discoverProfilesList[discoverIndex % discoverProfilesList.length];
+      const avatarHtml = p.fotoPerfil
+        ? `<img src="${escapeHtml(p.fotoPerfil)}" alt="${escapeHtml(p.nome)}" class="discover-avatar" />`
+        : "";
+      const tipoTag = p.isDemo ? "Perfil de apoio" : "Membro real";
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${avatarHtml}
+            <div>
+              <h3 style="margin-bottom:4px;">${escapeHtml(p.nome)}</h3>
+              <div style="font-size:0.84rem; color:var(--muted);">${escapeHtml(p.cidade)} • ${escapeHtml(p.intencao)}</div>
+            </div>
+          </div>
+          <span class="pill">${tipoTag}</span>
+        </div>
+        <p style="margin-top:10px;">${escapeHtml(p.bio)}</p>
+        <div class="reveal-box">
+          <strong>Pergunta Reveladora:</strong> "${escapeHtml(p.pergunta)}"
+        </div>
+        <div class="form-group">
+          <label for="revealAnswerInput">Sua resposta para iniciar a conversa de 5 minutos</label>
+          <input type="text" id="revealAnswerInput" placeholder="Responda com sinceridade e sem links..." />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnSendRevealAnswer" class="btn" type="button">Responder e Abrir Sala de 5 Min</button>
+          <button id="btnNextProfile" class="btn btn-secondary" type="button">Próximo perfil →</button>
+        </div>
+      `;
+
+      document.getElementById("btnNextProfile").addEventListener("click", () => {
+        discoverIndex = (discoverIndex + 1) % discoverProfilesList.length;
+        renderDiscoverCard();
+      });
+
+      document.getElementById("btnSendRevealAnswer").addEventListener("click", () => {
+        const ans = document.getElementById("revealAnswerInput").value.trim();
+        if (!ans) return showAlert("Escreva sua resposta à Pergunta Reveladora antes de abrir a sala.");
+        if (hasForbiddenContactOrLink(ans)) {
+          return showAlert("Resposta bloqueada: não inclua links, @, telefones ou redes sociais.");
+        }
+        openOrCreateRoom({
+          partnerUid: p.uid,
+          partnerName: p.nome,
+          icebreaker: `Resposta à Pergunta Reveladora: "${ans}"`,
+          initialMessages: [
+            { sender: "me", text: `Respondi à sua Pergunta Reveladora: "${ans}"` },
+            { sender: "other", text: `Oi! Gostei da sua resposta. Temos 5 minutos de papo franco — o que você mais valoriza numa conexão?` }
+          ]
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. SALAS SIMULTÂNEAS DE 5 MINUTOS (ATÉ 3) + ANTI-VÁCUO (90S) + MODERAÇÃO
+    // =========================================================================
+    function renderRoomsBar() {
+      const pill = document.getElementById("activeRoomsPill");
+      const bar = document.getElementById("roomsBar");
+      const openRooms = activeRooms.filter((r) => r.status === "active");
+      pill.textContent = `Salas ativas: ${openRooms.length} / ${MAX_ACTIVE_ROOMS}`;
+
+      bar.innerHTML = "";
+      if (!activeRooms.length) {
+        bar.innerHTML = `<span style="font-size:0.8rem; color:var(--muted);">Nenhuma sala aberta</span>`;
+        return;
+      }
+
+      activeRooms.forEach((room, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "room-chip" + (room.id === currentRoomId ? " active" : "");
+        const mins = String(Math.floor(room.secondsLeft / 60)).padStart(2, "0");
+        const secs = String(room.secondsLeft % 60).padStart(2, "0");
+        const suffix = room.status === "active" ? `${mins}:${secs}` : "Encerrada";
+        chip.textContent = `Sala ${idx + 1}: ${room.partnerName} (${suffix})`;
+        chip.addEventListener("click", () => {
+          currentRoomId = room.id;
+          document.getElementById("chatModalOverlay").classList.remove("hidden");
+          renderCurrentRoomView();
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function openOrCreateRoom({ partnerUid = null, partnerName = "Conexão Papo5", icebreaker = null, initialMessages = null } = {}) {
+      const openRoomsCount = activeRooms.filter((r) => r.status === "active").length;
+      if (openRoomsCount >= MAX_ACTIVE_ROOMS) {
+        showAlert(`Você já atingiu o limite de ${MAX_ACTIVE_ROOMS} salas simultâneas. Encerre uma sala para abrir outra.`);
+        document.getElementById("chatModalOverlay").classList.remove("hidden");
+        renderCurrentRoomView();
+        return;
+      }
+
+      const chosenIce = icebreaker || QUEBRA_GELOS[Math.floor(Math.random() * QUEBRA_GELOS.length)];
+      const newRoom = {
+        id: "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        partnerUid,
+        partnerName,
+        icebreaker: chosenIce,
+        secondsLeft: 300,
+        vacuoSecondsLeft: VACUO_TIMEOUT_SECONDS,
+        status: "active",
+        messages: initialMessages || [
+          { sender: "system", text: `Sala de 5 minutos iniciada com ${partnerName}. Anti-vácuo ativo: 90 segundos.` }
+        ]
+      };
+
+      activeRooms.push(newRoom);
+      currentRoomId = newRoom.id;
+      document.getElementById("chatModalOverlay").classList.remove("hidden");
+      ensureChatTicker();
+      renderCurrentRoomView();
+      renderRoomsBar();
+    }
+
+    function getCurrentRoom() {
+      return activeRooms.find((r) => r.id === currentRoomId) || null;
+    }
+
+    function renderCurrentRoomView() {
+      const room = getCurrentRoom();
+      if (!room) return;
+
+      document.getElementById("chatPartnerTitle").textContent = `Sala com ${room.partnerName}`;
+      document.getElementById("icebreakerBox").innerHTML = `<strong>Contexto / Quebra-gelo:</strong> ${escapeHtml(room.icebreaker)}`;
+
+      const mins = String(Math.floor(room.secondsLeft / 60)).padStart(2, "0");
+      const secs = String(room.secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+
+      const vMins = String(Math.floor(room.vacuoSecondsLeft / 60)).padStart(2, "0");
+      const vSecs = String(room.vacuoSecondsLeft % 60).padStart(2, "0");
+      document.getElementById("vacuoTimerDisplay").textContent = `Anti-vácuo: ${vMins}:${vSecs}`;
+
+      const statusEl = document.getElementById("chatRoomStatus");
+      const inputEl = document.getElementById("chatInput");
+      if (room.status === "active") {
+        statusEl.textContent = "Em andamento • Até 3 salas simultâneas";
+        inputEl.disabled = false;
+      } else {
+        statusEl.textContent = room.endReason || "Sala encerrada";
+        inputEl.disabled = true;
+      }
+
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = "";
+      room.messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.sender;
+        div.textContent = m.text;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function finishRoom(room, reasonText, alertMsg = null) {
+      if (!room || room.status !== "active") return;
+      room.status = "ended";
+      room.endReason = reasonText;
+      room.messages.push({ sender: "system", text: reasonText });
+      if (currentRoomId === room.id) renderCurrentRoomView();
+      renderRoomsBar();
+      if (alertMsg) showAlert(alertMsg, "success");
+    }
+
+    function ensureChatTicker() {
+      if (chatTickerInterval) return;
+      chatTickerInterval = setInterval(() => {
+        let anyActive = false;
+        activeRooms.forEach((room) => {
+          if (room.status !== "active") return;
+          anyActive = true;
+          room.secondsLeft = Math.max(0, room.secondsLeft - 1);
+          room.vacuoSecondsLeft = Math.max(0, room.vacuoSecondsLeft - 1);
+
+          if (room.vacuoSecondsLeft <= 0) {
+            finishRoom(room, "Encerrada automaticamente por inatividade (anti-vácuo de 90s).");
+          } else if (room.secondsLeft <= 0) {
+            finishRoom(room, "Tempo de 5 minutos encerrado. Obrigado pela conversa!");
+          } else if (room.id === currentRoomId) {
+            renderCurrentRoomView();
+          }
+        });
+        renderRoomsBar();
+        if (!anyActive) stopChatTicker();
+      }, 1000);
+    }
+
+    function stopChatTicker() {
+      if (chatTickerInterval) {
+        clearInterval(chatTickerInterval);
+        chatTickerInterval = null;
+      }
+    }
+
+    document.getElementById("btnStartChat").addEventListener("click", () => openOrCreateRoom());
+    document.getElementById("btnMinimizeChat").addEventListener("click", () => {
+      document.getElementById("chatModalOverlay").classList.add("hidden");
+    });
+
+    document.getElementById("btnPoliteEndChat").addEventListener("click", () => {
+      const room = getCurrentRoom();
+      if (!room) return;
+      finishRoom(room, "Conversa encerrada com educação por você.", "Você encerrou a sala com educação.");
+    });
+
+    document.getElementById("btnToggleSafety").addEventListener("click", () => {
+      document.getElementById("safeMeetPanel").classList.toggle("hidden");
+    });
+
+    document.getElementById("btnReportBlock").addEventListener("click", async () => {
+      const room = getCurrentRoom();
+      if (!room) return;
+      finishRoom(room, "Usuário bloqueado e denunciado. Sala encerrada por segurança.");
+      if (room.partnerUid && !String(room.partnerUid).startsWith("demo_") && auth.currentUser) {
+        try {
+          const targetRef = db.collection("users").doc(room.partnerUid);
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(targetRef);
+            if (!snap.exists) return;
+            const currentReports = Number((snap.data() || {}).reportsCount || 0);
+            const nextReports = currentReports + 1;
+            if (nextReports >= MAX_REPORTS_BEFORE_DELETE) {
+              tx.delete(targetRef);
+            } else {
+              tx.set(targetRef, {
+                reportsCount: nextReports,
+                lastReportedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                lastReportedBy: auth.currentUser.uid
+              }, { merge: true });
+            }
+          });
+          showAlert("Denúncia registrada e usuário bloqueado. Ao atingir 3 denúncias, a conta é excluída automaticamente.", "success");
+          return;
+        } catch (_) {}
+      }
+      showAlert("Contato bloqueado e denúncia registrada nesta sessão.", "success");
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const room = getCurrentRoom();
+      if (!room || room.status !== "active") return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (hasForbiddenContactOrLink(text)) {
+        showAlert("Mensagem bloqueada: não é permitido enviar links, @, telefones ou redes sociais no Papo5.");
+        return;
+      }
+
+      room.messages.push({ sender: "me", text });
+      room.vacuoSecondsLeft = VACUO_TIMEOUT_SECONDS;
+      input.value = "";
+      renderCurrentRoomView();
+
+      if (room.partnerUid && String(room.partnerUid).startsWith("demo_")) {
+        setTimeout(() => {
+          if (room.status !== "active") return;
+          room.messages.push({
+            sender: "other",
+            text: "Interessante o que você falou! E o que te faz querer conhecer alguém de verdade por aqui?"
+          });
+          room.vacuoSecondsLeft = VACUO_TIMEOUT_SECONDS;
+          if (currentRoomId === room.id) renderCurrentRoomView();
+        }, 1200);
+      }
+    });
+  </script>
 </body>
 </html>
