@@ -1327,6 +1327,12 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const incomingRefUid = (urlParams.get("ref") || "").trim();
+    if (!window.location.search.includes("ref=") && window.location.href.includes("?")) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+    if (!window.location.search.includes("ref=") && window.location.href.includes("?")) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
     if (incomingRefUid) {
       try { sessionStorage.setItem("papo5_ref_uid", incomingRefUid); } catch (_) {}
     }
@@ -1591,6 +1597,25 @@
       return age;
     }
 
+    
+    // Bloqueio imediato de menores de 18 anos no cadastro rápido
+    const regQuickBirthInput = document.getElementById("regQuickBirth");
+    (function setMaxAdultBirthDate() {
+      const today = new Date();
+      const maxAdult = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+      const yyyy = maxAdult.getFullYear();
+      const mm = String(maxAdult.getMonth() + 1).padStart(2, "0");
+      const dd = String(maxAdult.getDate()).padStart(2, "0");
+      regQuickBirthInput.max = `${yyyy}-${mm}-${dd}`;
+    })();
+
+    regQuickBirthInput.addEventListener("change", () => {
+      const age = calculateAgeFromDate(regQuickBirthInput.value);
+      if (age !== null && age < 18) {
+        regQuickBirthInput.value = "";
+        showAlert("Acesso bloqueado: o Papo5 é exclusivo para maiores de 18 anos.");
+      }
+    });
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nome = document.getElementById("regQuickName").value.trim();
