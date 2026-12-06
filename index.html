@@ -135,7 +135,13 @@
       gap: 6px;
     }
 
-    .btn:hover { background: var(--primary-hover); }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
 
     .btn-cta-profile {
       background: linear-gradient(90deg, #ff5a36, #ff8a36);
@@ -146,7 +152,7 @@
       box-shadow: 0 6px 20px rgba(255, 90, 54, 0.32);
     }
 
-    .btn-cta-profile:hover {
+    .btn-cta-profile:hover:not(:disabled) {
       background: linear-gradient(90deg, #e04826, #f57324);
     }
 
@@ -156,7 +162,7 @@
       color: var(--text);
     }
 
-    .btn-secondary:hover { background: #2a3244; }
+    .btn-secondary:hover:not(:disabled) { background: #2a3244; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
@@ -164,7 +170,7 @@
       color: #fca5a5;
     }
 
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
 
     .btn-link {
       background: transparent;
@@ -182,12 +188,40 @@
       padding: 7px 12px;
       font-size: 0.82rem;
     }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 16px;
+    }
+
+    .mandatory-alert-banner {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .welcome-step-banner {
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .welcome-step-banner p {
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0;
     }
 
     .report-warning-banner {
@@ -389,6 +423,7 @@
       font-size: 0.84rem;
       line-height: 1.45;
     }
+
     h1, h2, h3 { margin-bottom: 10px; }
     p { color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
 
@@ -860,6 +895,7 @@
             <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com bloqueio anti-links e anti-redes sociais</li>
             <li>🤝 <strong>Respeito e objetividade</strong> com proteção anti-vácuo automática</li>
           </ul>
+
           <div style="margin-top:12px;">
             <button id="btnInstallHero" class="btn btn-secondary" type="button">📲 Instalar no Celular</button>
             <div id="installGuideBox" class="install-tip hidden"></div>
@@ -911,6 +947,128 @@
             </div>
             <button type="submit" class="btn">Criar minha conta gratuita</button>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRILHA DIFERENCIADA DE BOAS-VINDAS (3 ETAPAS PARA QUEM ENTRA PELA PRIMEIRA VEZ) -->
+    <section id="firstVisitSection" class="card hidden">
+      <div class="step-indicator">
+        <div id="fvStepPill1" class="step-pill active">Etapa 1 de 3 • Início</div>
+        <div id="fvStepPill2" class="step-pill">Etapa 2 de 3 • Estilo e Busca</div>
+        <div id="fvStepPill3" class="step-pill">Etapa 3 de 3 • Pergunta Reveladora</div>
+      </div>
+
+      <!-- ETAPA 1 -->
+      <div id="fvStep1">
+        <div class="welcome-step-banner">
+          <p>Você entrou em um espaço feito para quem cansou de conversas rasas. Vamos montar seu perfil em três passos simples.</p>
+        </div>
+        <div class="mandatory-alert-banner">
+          ⚠️ ATENÇÃO: Todos os campos abaixo são obrigatórios. O botão "Começar agora" só será liberado quando você preencher corretamente cada item e enviar sua foto!
+        </div>
+
+        <div class="form-group">
+          <label for="fvName">1. Nome *</label>
+          <input type="text" id="fvName" placeholder="Seu nome" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fvBirthDate">2. Data completa de nascimento (+18) *</label>
+            <input type="date" id="fvBirthDate" />
+          </div>
+          <div class="form-group">
+            <label>Idade calculada</label>
+            <input type="text" id="fvCalculatedAge" readonly placeholder="Calcula automaticamente" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fvMainPhoto">3. Sua foto de perfil principal (obrigatória na Etapa 1) *</label>
+          <input type="file" id="fvMainPhoto" accept="image/*" />
+          <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+            <img id="fvMainPhotoPreview" class="photo-preview" alt="Prévia da foto na Etapa 1" />
+            <span id="fvMainPhotoInfo" style="font-size:0.82rem; color:var(--muted);">Nenhuma foto selecionada ainda.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>4. Gênero (escolha única) *</label>
+          <div id="fvGenderRadios" class="choice-grid"></div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="fvCity">5. Cidade *</label>
+            <input type="text" id="fvCity" placeholder="Ex: Rio Claro" />
+          </div>
+          <div class="form-group">
+            <label for="fvState">6. Estado *</label>
+            <input type="text" id="fvState" placeholder="Ex: SP" />
+          </div>
+        </div>
+
+        <button type="button" id="btnFvStep1Next" class="btn" disabled>Começar agora</button>
+      </div>
+
+      <!-- ETAPA 2 -->
+      <div id="fvStep2" class="hidden">
+        <div class="welcome-step-banner">
+          <p>Falta pouco! Cada detalhe que você preenche aqui ajuda a criar encontros de 5 minutos muito mais interessantes.</p>
+        </div>
+        <div class="mandatory-alert-banner">
+          ⚠️ ATENÇÃO: Todos os campos abaixo são obrigatórios. O botão "Seguir para Etapa 2" só será liberado após preencher todas as informações desta etapa!
+        </div>
+
+        <div class="form-group">
+          <label>7. Estou em busca de (marque ao menos 1 opção) *</label>
+          <div id="fvSeekingChecks" class="choice-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>8. Minha intenção principal (marque de 1 a 3 opções) *</label>
+          <div id="fvIntentChecks" class="choice-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="fvAgePref">9. Faixa de idade que prefiro *</label>
+          <input type="text" id="fvAgePref" placeholder="Ex: 25 a 42 anos" />
+        </div>
+
+        <div class="form-group">
+          <label for="fvBio">10. Quem sou eu e o que busco (sem links, @ ou redes sociais) *</label>
+          <textarea id="fvBio" placeholder="Escreva com sinceridade sobre você e o tipo de conversa que procura..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnFvBackTo1" class="btn btn-secondary">← Voltar à Etapa 1</button>
+          <button type="button" id="btnFvStep2Next" class="btn" disabled>Seguir para Etapa 2</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3 -->
+      <div id="fvStep3" class="hidden">
+        <div class="welcome-step-banner">
+          <p>Quase lá! Complete este último formulário para liberar seu acesso completo às Salas de 5 Minutos.</p>
+        </div>
+        <div class="mandatory-alert-banner">
+          ⚠️ ATENÇÃO: Todos os campos abaixo são obrigatórios. O botão "Concluir meu cadastro" só será liberado ao preencher a Pergunta Reveladora e marcar o aceite!
+        </div>
+
+        <div class="form-group">
+          <label for="fvRevealQuestion">11. Sua Pergunta Reveladora (quem quiser iniciar papo com você vai responder) *</label>
+          <input type="text" id="fvRevealQuestion" placeholder="Ex: O que faz uma conversa de 5 minutos valer a pena para você?" />
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="fvLgpdCheck" />
+          <label for="fvLgpdCheck">Declaro ter 18 anos ou mais e aceito os Termos de Uso e Política de Privacidade (LGPD — papo5.relacionamentos@gmail.com).</label>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnFvBackTo2" class="btn btn-secondary">← Voltar à Etapa 2</button>
+          <button type="button" id="btnFvFinish" class="btn" disabled>Concluir meu cadastro</button>
         </div>
       </div>
     </section>
@@ -1144,6 +1302,7 @@
           </div>
         </form>
       </section>
+
       <!-- RESUMO DO PERFIL CADASTRADO -->
       <section id="myProfileSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1290,7 +1449,6 @@
       </div>
     </div>
   </div>
-
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1312,6 +1470,7 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+
     // =========================================================================
     // 2. CONFIGURAÇÃO DE MONETIZAÇÃO (ETAPA 5) E PROMOÇÃO INAUGURAL
     // =========================================================================
@@ -1330,11 +1489,8 @@
     const urlParams = new URLSearchParams(window.location.search);
     const incomingRefUid = (urlParams.get("ref") || "").trim();
     if (!window.location.search.includes("ref=") && window.location.href.includes("?")) {
-    window.history.replaceState({}, document.title, window.location.pathname);
-  }
-    if (!window.location.search.includes("ref=") && window.location.href.includes("?")) {
-    window.history.replaceState({}, document.title, window.location.pathname);
-  }
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     if (incomingRefUid) {
       try { sessionStorage.setItem("papo5_ref_uid", incomingRefUid); } catch (_) {}
     }
@@ -1345,7 +1501,7 @@
     }
 
     // =========================================================================
-    // 3. OPÇÕES DOS 21 CAMPOS OBRIGATÓRIOS E PERFIS DE APOIO
+    // 3. OPÇÕES DOS CAMPOS E PERFIS DE APOIO
     // =========================================================================
     const GENDERS = [
       "Masculino", "Feminino", "Trans/Mulher", "Trans/Homem", "Travesti",
@@ -1405,6 +1561,7 @@
     // =========================================================================
     const globalAlert = document.getElementById("globalAlert");
     const authSection = document.getElementById("authSection");
+    const firstVisitSection = document.getElementById("firstVisitSection");
     const appSection = document.getElementById("appSection");
     const userBar = document.getElementById("userBar");
 
@@ -1421,6 +1578,7 @@
     let deferredInstallPrompt = null;
 
     let mainPhotoDataUrl = "";
+    let fvMainPhotoDataUrl = "";
     let galleryDataUrls = [];
     let currentUserDocRef = null;
     let currentUserData = null;
@@ -1466,7 +1624,7 @@
       return digitsOnly.length >= 8;
     }
 
-    function renderChoiceGroup(containerId, options, type, nameAttr, limitMax = null) {
+    function renderChoiceGroup(containerId, options, type, nameAttr, limitMax = null, onChangeCallback = null) {
       const box = document.getElementById(containerId);
       box.innerHTML = "";
       options.forEach((opt, idx) => {
@@ -1477,22 +1635,19 @@
         input.name = nameAttr;
         input.value = opt;
         input.id = `${nameAttr}_${idx}`;
-        if (type === "checkbox" && limitMax) {
-          input.addEventListener("change", () => {
+        input.addEventListener("change", () => {
+          if (type === "checkbox" && limitMax) {
             const checked = box.querySelectorAll("input[type='checkbox']:checked");
             if (checked.length > limitMax) {
               input.checked = false;
               showAlert(`Você pode escolher no máximo ${limitMax} opções.`);
             }
-          });
-        }
-        if (containerId === "seekEthnicityChecks" && opt === "Todas as opções") {
-          input.addEventListener("change", () => {
-            if (input.checked) {
-              box.querySelectorAll("input[type='checkbox']").forEach((cb) => { cb.checked = true; });
-            }
-          });
-        }
+          }
+          if (containerId === "seekEthnicityChecks" && opt === "Todas as opções" && input.checked) {
+            box.querySelectorAll("input[type='checkbox']").forEach((cb) => { cb.checked = true; });
+          }
+          if (typeof onChangeCallback === "function") onChangeCallback();
+        });
         label.appendChild(input);
         label.appendChild(document.createTextNode(opt));
         box.appendChild(label);
@@ -1504,6 +1659,10 @@
     renderChoiceGroup("ethnicityRadios", ETHNICITIES, "radio", "profEthnicity");
     renderChoiceGroup("seekEthnicityChecks", SEEK_ETHNICITIES, "checkbox", "profSeekEthnicity");
     renderChoiceGroup("intentChecks", INTENTIONS, "checkbox", "profIntent", 3);
+
+    renderChoiceGroup("fvGenderRadios", GENDERS, "radio", "fvGender", null, validateFvStep1);
+    renderChoiceGroup("fvSeekingChecks", SEEKING_OPTIONS, "checkbox", "fvSeeking", null, validateFvStep2);
+    renderChoiceGroup("fvIntentChecks", INTENTIONS, "checkbox", "fvIntent", 3, validateFvStep2);
 
     (function initReferralNotice() {
       const refUid = getPendingReferrerUid();
@@ -1599,8 +1758,6 @@
       return age;
     }
 
-    
-    // Bloqueio imediato de menores de 18 anos no cadastro rápido
     const regQuickBirthInput = document.getElementById("regQuickBirth");
     (function setMaxAdultBirthDate() {
       const today = new Date();
@@ -1608,7 +1765,9 @@
       const yyyy = maxAdult.getFullYear();
       const mm = String(maxAdult.getMonth() + 1).padStart(2, "0");
       const dd = String(maxAdult.getDate()).padStart(2, "0");
-      regQuickBirthInput.max = `${yyyy}-${mm}-${dd}`;
+      const maxDateStr = `${yyyy}-${mm}-${dd}`;
+      regQuickBirthInput.max = maxDateStr;
+      document.getElementById("fvBirthDate").max = maxDateStr;
     })();
 
     regQuickBirthInput.addEventListener("change", () => {
@@ -1618,6 +1777,7 @@
         showAlert("Acesso bloqueado: o Papo5 é exclusivo para maiores de 18 anos.");
       }
     });
+
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nome = document.getElementById("regQuickName").value.trim();
@@ -1638,6 +1798,7 @@
         const validReferrer = pendingRef && pendingRef !== cred.user.uid ? pendingRef : null;
         await db.collection("users").doc(cred.user.uid).set({
           nome, email, dataNascimento: birth, idade, lgpdAceito: true,
+          onboardingConcluido: false, perfilCompleto: false,
           nivelPassaporte: 0, assinaturaAtiva: false, mesesAssinatura: 0, reportsCount: 0,
           indicadoPor: validReferrer, indicacaoValidada: false,
           indicacoesValidasPrimeiroMes: 0, mesesBonusPromocao: 0,
@@ -1645,9 +1806,209 @@
         });
         try { await cred.user.sendEmailVerification(); } catch (_) {}
         try { sessionStorage.removeItem("papo5_ref_uid"); } catch (_) {}
-        showAlert("Conta criada! Enviamos um link de confirmação para o seu e-mail.", "success");
+        showAlert("Conta criada! Vamos montar seu perfil em 3 passos simples.", "success");
       } catch (err) {
         showAlert("Erro ao criar conta: " + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 5B. TRILHA DIFERENCIADA DE 3 ETAPAS (PRIMEIRA VEZ NO PAPO5)
+    // =========================================================================
+    function hasCompletedFirstVisitOnboarding(data) {
+      return Boolean(data && (data.onboardingConcluido === true || (data.perfilCompleto === true && data.perguntaReveladora)));
+    }
+
+    function goToFvStep(stepNum) {
+      document.getElementById("fvStep1").classList.toggle("hidden", stepNum !== 1);
+      document.getElementById("fvStep2").classList.toggle("hidden", stepNum !== 2);
+      document.getElementById("fvStep3").classList.toggle("hidden", stepNum !== 3);
+      document.getElementById("fvStepPill1").classList.toggle("active", stepNum === 1);
+      document.getElementById("fvStepPill2").classList.toggle("active", stepNum === 2);
+      document.getElementById("fvStepPill3").classList.toggle("active", stepNum === 3);
+      validateFvStep1();
+      validateFvStep2();
+      validateFvStep3();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncFirstVisitDefaults(user, data) {
+      const nameInput = document.getElementById("fvName");
+      const birthInput = document.getElementById("fvBirthDate");
+      if (data && data.nome && !nameInput.value) nameInput.value = data.nome;
+      else if (user && user.displayName && !nameInput.value) nameInput.value = user.displayName;
+
+      if (data && data.dataNascimento && !birthInput.value) {
+        birthInput.value = data.dataNascimento;
+      }
+      updateFvAgeField();
+      validateFvStep1();
+      validateFvStep2();
+      validateFvStep3();
+    }
+
+    function updateFvAgeField() {
+      const age = calculateAgeFromDate(document.getElementById("fvBirthDate").value);
+      const out = document.getElementById("fvCalculatedAge");
+      if (age === null) out.value = "";
+      else if (age < 18) out.value = `${age} anos (bloqueado: +18 obrigatório)`;
+      else out.value = `${age} anos`;
+    }
+
+    function validateFvStep1() {
+      const nome = document.getElementById("fvName").value.trim();
+      const birth = document.getElementById("fvBirthDate").value;
+      const age = calculateAgeFromDate(birth);
+      const gender = document.querySelector("input[name='fvGender']:checked");
+      const city = document.getElementById("fvCity").value.trim();
+      const state = document.getElementById("fvState").value.trim();
+
+      const valid = Boolean(
+        nome &&
+        birth &&
+        age !== null &&
+        age >= 18 &&
+        fvMainPhotoDataUrl &&
+        gender &&
+        city &&
+        state &&
+        !hasForbiddenContactOrLink(nome)
+      );
+      document.getElementById("btnFvStep1Next").disabled = !valid;
+      return valid;
+    }
+
+    function validateFvStep2() {
+      const seeking = document.querySelectorAll("input[name='fvSeeking']:checked").length;
+      const intents = document.querySelectorAll("input[name='fvIntent']:checked").length;
+      const agePref = document.getElementById("fvAgePref").value.trim();
+      const bio = document.getElementById("fvBio").value.trim();
+
+      const valid = Boolean(
+        seeking >= 1 &&
+        intents >= 1 &&
+        intents <= 3 &&
+        agePref &&
+        bio &&
+        !hasForbiddenContactOrLink(bio)
+      );
+      document.getElementById("btnFvStep2Next").disabled = !valid;
+      return valid;
+    }
+
+    function validateFvStep3() {
+      const question = document.getElementById("fvRevealQuestion").value.trim();
+      const lgpd = document.getElementById("fvLgpdCheck").checked;
+      const valid = Boolean(question && lgpd && !hasForbiddenContactOrLink(question));
+      document.getElementById("btnFvFinish").disabled = !valid;
+      return valid;
+    }
+
+    ["fvName", "fvCity", "fvState"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", validateFvStep1);
+    });
+    document.getElementById("fvBirthDate").addEventListener("change", () => {
+      const age = calculateAgeFromDate(document.getElementById("fvBirthDate").value);
+      if (age !== null && age < 18) {
+        document.getElementById("fvBirthDate").value = "";
+        showAlert("Acesso bloqueado: o Papo5 é exclusivo para maiores de 18 anos.");
+      }
+      updateFvAgeField();
+      validateFvStep1();
+    });
+
+    document.getElementById("fvMainPhoto").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        fvMainPhotoDataUrl = "";
+        document.getElementById("fvMainPhotoInfo").textContent = "Nenhuma foto selecionada ainda.";
+        validateFvStep1();
+        return;
+      }
+      try {
+        fvMainPhotoDataUrl = await compressImageFile(file, 640, 0.72);
+        document.getElementById("fvMainPhotoPreview").src = fvMainPhotoDataUrl;
+        document.getElementById("fvMainPhotoInfo").textContent = "Foto carregada e pronta!";
+      } catch {
+        fvMainPhotoDataUrl = "";
+        showAlert("Não foi possível carregar a foto escolhida.");
+      }
+      validateFvStep1();
+    });
+
+    ["fvAgePref", "fvBio"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", validateFvStep2);
+    });
+    document.getElementById("fvRevealQuestion").addEventListener("input", validateFvStep3);
+    document.getElementById("fvLgpdCheck").addEventListener("change", validateFvStep3);
+
+    document.getElementById("btnFvStep1Next").addEventListener("click", () => {
+      if (!validateFvStep1()) {
+        return showAlert("Preencha todos os campos da Etapa 1 (incluindo sua foto e idade +18) para continuar.");
+      }
+      goToFvStep(2);
+    });
+
+    document.getElementById("btnFvBackTo1").addEventListener("click", () => goToFvStep(1));
+
+    document.getElementById("btnFvStep2Next").addEventListener("click", () => {
+      if (!validateFvStep2()) {
+        return showAlert("Preencha todos os campos da Etapa 2 (sem links ou redes sociais) para continuar.");
+      }
+      goToFvStep(3);
+    });
+
+    document.getElementById("btnFvBackTo2").addEventListener("click", () => goToFvStep(2));
+
+    document.getElementById("btnFvFinish").addEventListener("click", async () => {
+      if (!validateFvStep1() || !validateFvStep2() || !validateFvStep3() || !currentUserDocRef) {
+        return showAlert("Complete todas as etapas obrigatórias antes de concluir seu cadastro.");
+      }
+
+      const btn = document.getElementById("btnFvFinish");
+      btn.disabled = true;
+      btn.textContent = "Concluindo...";
+
+      const nome = document.getElementById("fvName").value.trim();
+      const birth = document.getElementById("fvBirthDate").value;
+      const idade = calculateAgeFromDate(birth);
+      const gender = document.querySelector("input[name='fvGender']:checked")?.value || "";
+      const city = document.getElementById("fvCity").value.trim();
+      const state = document.getElementById("fvState").value.trim();
+      const seeking = Array.from(document.querySelectorAll("input[name='fvSeeking']:checked")).map((i) => i.value);
+      const intents = Array.from(document.querySelectorAll("input[name='fvIntent']:checked")).map((i) => i.value);
+      const agePref = document.getElementById("fvAgePref").value.trim();
+      const bio = document.getElementById("fvBio").value.trim();
+      const revealQuestion = document.getElementById("fvRevealQuestion").value.trim();
+
+      try {
+        if (auth.currentUser) {
+          await auth.currentUser.updateProfile({ displayName: nome }).catch(() => {});
+        }
+        await currentUserDocRef.set({
+          nome,
+          dataNascimento: birth,
+          idade,
+          fotoPerfil: fvMainPhotoDataUrl,
+          genero: gender,
+          cidade: city,
+          estado: state,
+          buscaGeneros: seeking,
+          intencoes: intents,
+          idadesPreferidas: agePref,
+          biografia: bio,
+          perguntaReveladora: revealQuestion,
+          lgpdAceito: true,
+          onboardingConcluido: true,
+          perfilCompleto: true,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        showAlert("Cadastro inicial concluído! Bem-vindo ao Papo5.", "success");
+      } catch (err) {
+        showAlert("Erro ao salvar seu cadastro inicial: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Concluir meu cadastro";
       }
     });
 
@@ -1801,7 +2162,6 @@
 
       if (user) {
         authSection.classList.add("hidden");
-        appSection.classList.remove("hidden");
         userBar.classList.remove("hidden");
         document.getElementById("userEmailDisplay").textContent = user.email;
         renderEmailVerificationBanner(user);
@@ -1810,8 +2170,11 @@
         currentUserDocRef = db.collection("users").doc(user.uid);
         unsubscribeUserSnapshot = currentUserDocRef.onSnapshot(async (snap) => {
           if (!snap.exists) {
-            currentUserData = { nome: user.displayName || "Usuário" };
-            renderUserUI(currentUserData);
+            currentUserData = { nome: user.displayName || "Usuário", onboardingConcluido: false };
+            firstVisitSection.classList.remove("hidden");
+            appSection.classList.add("hidden");
+            goToFvStep(1);
+            syncFirstVisitDefaults(user, currentUserData);
             return;
           }
           currentUserData = snap.data() || {};
@@ -1821,12 +2184,21 @@
             await handleThirdStrikeAutoDelete(user);
             return;
           }
-          renderUserUI(currentUserData);
+          if (!hasCompletedFirstVisitOnboarding(currentUserData)) {
+            firstVisitSection.classList.remove("hidden");
+            appSection.classList.add("hidden");
+            syncFirstVisitDefaults(user, currentUserData);
+          } else {
+            firstVisitSection.classList.add("hidden");
+            appSection.classList.remove("hidden");
+            renderUserUI(currentUserData);
+          }
         });
       } else {
         currentUserDocRef = null;
         currentUserData = null;
         authSection.classList.remove("hidden");
+        firstVisitSection.classList.add("hidden");
         appSection.classList.add("hidden");
         userBar.classList.add("hidden");
         profileEditorSection.classList.add("hidden");
@@ -1935,12 +2307,11 @@
           ${avatarHtml}
           <div><strong>Nome:</strong> ${escapeHtml(data.nome)} (${escapeHtml(data.idade || "")} anos) • <strong>Gênero:</strong> ${escapeHtml(data.genero || "")}</div>
           <div><strong>Cidade/UF:</strong> ${escapeHtml(data.cidade || "")} - ${escapeHtml(data.estado || "")} • <strong>Busco:</strong> ${escapeHtml((data.buscaGeneros || []).join(", "))}</div>
-          <div><strong>Signo:</strong> ${escapeHtml(data.signo || "")} • <strong>Religião:</strong> ${escapeHtml(data.religiao || "")} • <strong>Etnia:</strong> ${escapeHtml(data.etnia || "")}</div>
           <div><strong>Intenções:</strong> ${escapeHtml((data.intencoes || []).join(", "))}</div>
           <div><strong>Pergunta Reveladora:</strong> "${escapeHtml(data.perguntaReveladora)}"</div>
         `;
       } else {
-        myProfBox.innerHTML = "Perfil ainda não concluído. Clique no botão laranja acima para preencher seus 21 campos.";
+        myProfBox.innerHTML = "Perfil ainda não concluído. Clique no botão laranja acima para preencher seus detalhes.";
       }
 
       document.getElementById("passportSection").classList.toggle("hidden", !ENABLE_PASSPORT_LEVELS_UI);
@@ -2031,8 +2402,9 @@
         btn.textContent = "Confirmar exclusão definitiva";
       }
     });
+
     // =========================================================================
-    // 7. EDITOR DE PERFIL EM 3 ETAPAS (21 CAMPOS)
+    // 7. EDITOR DE PERFIL COMPLEMENTAR / EDIÇÃO (21 CAMPOS)
     // =========================================================================
     function openProfileEditor(stepNum = 1) {
       profileEditorSection.classList.remove("hidden");
@@ -2240,7 +2612,7 @@
           timeFutebol: team, etnia: ethnicity, buscaEtnias: seekEth,
           peso: weight, altura: height, biotipoPreferido: biotype,
           intencoes: intents, perguntaReveladora: revealQuestion,
-          lgpdAceito: true, perfilCompleto: true,
+          lgpdAceito: true, onboardingConcluido: true, perfilCompleto: true,
           atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
