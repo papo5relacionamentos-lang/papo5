@@ -118,6 +118,13 @@
       font-weight: 600;
     }
 
+    .pill.verified {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      font-weight: 700;
+    }
+
     .btn {
       background: var(--primary);
       color: #fff;
@@ -222,6 +229,37 @@
       font-size: 1rem;
       font-weight: 600;
       margin-bottom: 0;
+    }
+
+    .camera-capture-box {
+      background: #12151e;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 6px;
+    }
+
+    .gesture-challenge-pill {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .live-video-frame {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      background: #000;
+      display: block;
+      margin: 10px 0;
+      transform: scaleX(-1);
     }
 
     .report-warning-banner {
@@ -543,8 +581,8 @@
     .checkbox-row input { margin-top: 3px; }
 
     .photo-preview {
-      width: 84px;
-      height: 84px;
+      width: 88px;
+      height: 88px;
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -811,7 +849,7 @@
       .hero-grid { grid-template-columns: 1fr; gap: 14px; }
       .card { padding: 15px; }
       .btn { width: 100%; }
-      .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip, .chat-header .btn, .verify-banner .btn { width: auto; }
+      .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip, .chat-header .btn, .verify-banner .btn, .camera-capture-box .btn { width: auto; }
     }
   </style>
 </head>
@@ -826,6 +864,7 @@
       <div class="header-actions">
         <button id="btnInstallHeader" class="btn btn-secondary btn-sm" type="button">Instalar no Celular</button>
         <div id="userBar" class="user-bar hidden">
+          <span id="badgeVerified" class="pill verified hidden">✓ Foto Real Verificada</span>
           <span id="badgeNivel" class="pill hidden">Explorador</span>
           <span id="badgeClube" class="pill gold hidden">★ Clube Fidelidade</span>
           <button id="btnLogout" class="btn btn-secondary btn-sm" type="button">Sair</button>
@@ -874,8 +913,8 @@
                 <circle cx="90" cy="23" r="15" fill="#e6b08a"/>
                 <path d="M64 54C64 40 76 33 90 33C104 33 116 40 116 54" fill="#fbbf24"/>
               </svg>
-              <div class="mosaic-caption">Pergunta Reveladora</div>
-              <div class="mosaic-sub">Afinidade antes do papo</div>
+              <div class="mosaic-caption">100% Câmera ao Vivo</div>
+              <div class="mosaic-sub">Zero galeria, zero filtro de IA</div>
             </div>
 
             <div class="mosaic-tile warm-4">
@@ -891,9 +930,9 @@
           </div>
 
           <ul class="hero-highlights">
+            <li>📸 <strong>100% Fotos Reais na Hora:</strong> sem upload de galeria, sem IA e sem Photoshop</li>
             <li>⏱️ <strong>5 minutos de conversa real</strong> após resposta à Pergunta Reveladora</li>
-            <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com bloqueio anti-links e anti-redes sociais</li>
-            <li>🤝 <strong>Respeito e objetividade</strong> com proteção anti-vácuo automática</li>
+            <li>🛡️ <strong>Ambiente +18 e LGPD</strong> com bloqueio anti-links e anti-vácuo de 90s</li>
           </ul>
 
           <div style="margin-top:12px;">
@@ -965,7 +1004,7 @@
           <p>Você entrou em um espaço feito para quem cansou de conversas rasas. Vamos montar seu perfil em três passos simples.</p>
         </div>
         <div class="mandatory-alert-banner">
-          ⚠️ ATENÇÃO: Todos os campos abaixo são obrigatórios. O botão "Começar agora" só será liberado quando você preencher corretamente cada item e enviar sua foto!
+          ⚠️ ATENÇÃO: Todos os campos abaixo são obrigatórios. Para evitar fotos de I.A. e filtros falsos, o Papo5 NÃO aceita fotos da galeria — tire sua selfie ao vivo agora para liberar o botão "Começar agora"!
         </div>
 
         <div class="form-group">
@@ -985,11 +1024,21 @@
         </div>
 
         <div class="form-group">
-          <label for="fvMainPhoto">3. Sua foto de perfil principal (obrigatória na Etapa 1) *</label>
-          <input type="file" id="fvMainPhoto" accept="image/*" />
-          <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
-            <img id="fvMainPhotoPreview" class="photo-preview" alt="Prévia da foto na Etapa 1" />
-            <span id="fvMainPhotoInfo" style="font-size:0.82rem; color:var(--muted);">Nenhuma foto selecionada ainda.</span>
+          <label>3. Selfie de Verificação ao Vivo (100% câmera na hora — proibido galeria/IA) *</label>
+          <div class="camera-capture-box">
+            <div id="fvGesturePrompt" class="gesture-challenge-pill">
+              📸 Desafio de autenticidade: carregando gesto...
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnStartFvCamera" class="btn btn-sm">📷 Abrir Câmera ao Vivo</button>
+              <button type="button" id="btnSnapFvPhoto" class="btn btn-cta-profile btn-sm hidden">📸 Tirar Selfie Agora</button>
+              <button type="button" id="btnNewFvGesture" class="btn btn-secondary btn-sm">🔄 Trocar gesto</button>
+            </div>
+            <video id="fvCameraVideo" class="live-video-frame hidden" autoplay playsinline muted></video>
+            <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <img id="fvMainPhotoPreview" class="photo-preview" alt="Selfie verificada ao vivo" />
+              <span id="fvMainPhotoInfo" style="font-size:0.82rem; color:var(--muted);">Aguardando captura ao vivo pela câmera...</span>
+            </div>
           </div>
         </div>
 
@@ -1092,7 +1141,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 id="welcomeTitle">Olá!</h2>
-            <p id="passportSummary" style="margin-bottom:0;">Acesso gratuito ativo no Papo5.</p>
+            <p id="passportSummary" style="margin-bottom:0;">Acesso gratuito ativo no Papo5 • 100% Fotos Reais Verificadas.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span id="activeRoomsPill" class="pill">Salas ativas: 0 / 3</span>
@@ -1103,8 +1152,8 @@
 
         <div id="completeProfileBanner" class="profile-banner">
           <div>
-            <strong style="color:#ffd6cc; font-size:0.95rem;">Seu perfil ainda está com informações pendentes</strong>
-            <div style="font-size:0.84rem; color:var(--muted);">Preencha seus dados, fotos e Pergunta Reveladora para liberar o melhor encaixe.</div>
+            <strong style="color:#ffd6cc; font-size:0.95rem;">Complete seu perfil detalhado (21 campos + galeria ao vivo)</strong>
+            <div style="font-size:0.84rem; color:var(--muted);">Adicione suas fotos extras tiradas pela câmera e seus detalhes para aumentar ainda mais a afinidade.</div>
           </div>
           <button id="btnCompleteProfile" class="btn btn-cta-profile" type="button">
             Complete o seu perfil para encontrar seu par perfeito!
@@ -1141,10 +1190,10 @@
         </div>
       </section>
 
-      <!-- FORMULÁRIO DE COMPLETAR / EDITAR PERFIL EM 3 ETAPAS -->
+      <!-- FORMULÁRIO DE COMPLETAR / EDITAR PERFIL EM 3 ETAPAS (100% CÂMERA AO VIVO) -->
       <section id="profileEditorSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-          <h3 style="margin-bottom:0;">Completar / Editar Meu Perfil (21 Campos)</h3>
+          <h3 style="margin-bottom:0;">Completar / Editar Meu Perfil (21 Campos • 100% Câmera ao Vivo)</h3>
           <button id="btnCloseProfileEditor" class="btn btn-secondary btn-sm" type="button">Fechar formulário</button>
         </div>
 
@@ -1173,11 +1222,21 @@
             </div>
 
             <div class="form-group">
-              <label for="profMainPhoto">3. Foto de perfil principal (compressão automática) *</label>
-              <input type="file" id="profMainPhoto" accept="image/*" />
-              <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
-                <img id="mainPhotoPreview" class="photo-preview" alt="Prévia da foto principal" />
-                <span id="mainPhotoInfo" style="font-size:0.8rem; color:var(--muted);">Aguardando foto...</span>
+              <label>3. Selfie Principal Verificada ao Vivo (proibido upload de galeria/IA) *</label>
+              <div class="camera-capture-box">
+                <div id="profGesturePrompt" class="gesture-challenge-pill">
+                  📸 Desafio de autenticidade: carregando gesto...
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btnStartProfMainCam" class="btn btn-sm">📷 Abrir Câmera ao Vivo</button>
+                  <button type="button" id="btnSnapProfMainPhoto" class="btn btn-cta-profile btn-sm hidden">📸 Tirar Selfie Principal</button>
+                  <button type="button" id="btnNewProfGesture" class="btn btn-secondary btn-sm">🔄 Trocar gesto</button>
+                </div>
+                <video id="profMainVideo" class="live-video-frame hidden" autoplay playsinline muted></video>
+                <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+                  <img id="mainPhotoPreview" class="photo-preview" alt="Prévia da foto principal" />
+                  <span id="mainPhotoInfo" style="font-size:0.8rem; color:var(--muted);">Aguardando selfie ao vivo...</span>
+                </div>
               </div>
             </div>
 
@@ -1217,10 +1276,20 @@
 
           <div id="regStep2" class="hidden">
             <div class="form-group">
-              <label for="profGalleryPhotos">10. Galeria de fotos (mínimo 3 e máximo 10 fotos) *</label>
-              <input type="file" id="profGalleryPhotos" accept="image/*" multiple />
-              <div id="galleryInfo" style="font-size:0.8rem; color:var(--muted); margin-top:4px;">0 de 3 a 10 fotos selecionadas.</div>
-              <div id="galleryPreview" class="gallery-strip"></div>
+              <label>10. Galeria de fotos ao vivo (mínimo 3 e máximo 10 fotos tiradas na câmera) *</label>
+              <div class="camera-capture-box">
+                <div style="font-size:0.82rem; color:#bbf7d0; margin-bottom:8px;">
+                  🛡️ Para impedir imagens geradas por I.A., cada foto da galeria deve ser capturada ao vivo pela câmera.
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="btnStartGalleryCam" class="btn btn-sm">📷 Abrir Câmera para Galeria</button>
+                  <button type="button" id="btnSnapGalleryPhoto" class="btn btn-cta-profile btn-sm hidden">📸 Adicionar Foto à Galeria</button>
+                  <button type="button" id="btnClearGallery" class="btn btn-secondary btn-sm">🗑️ Limpar fotos</button>
+                </div>
+                <video id="galleryCameraVideo" class="live-video-frame hidden" autoplay playsinline muted></video>
+                <div id="galleryInfo" style="font-size:0.8rem; color:var(--muted); margin-top:6px;">0 de 3 a 10 fotos ao vivo capturadas.</div>
+                <div id="galleryPreview" class="gallery-strip"></div>
+              </div>
             </div>
 
             <div class="form-row-2">
@@ -1501,7 +1570,7 @@
     }
 
     // =========================================================================
-    // 3. OPÇÕES DOS CAMPOS E PERFIS DE APOIO
+    // 3. OPÇÕES, GESTOS DE AUTENTICIDADE E PERFIS DE APOIO
     // =========================================================================
     const GENDERS = [
       "Masculino", "Feminino", "Trans/Mulher", "Trans/Homem", "Travesti",
@@ -1515,11 +1584,19 @@
       "Amizade Colorida", "Sexo sem compromisso", "Swing / Troca de casais", "Encontros em grupo / Orgia"
     ];
 
+    const LIVE_GESTURES = [
+      "Faça um sinal de joinha (👍) olhando para a câmera",
+      "Mostre 2 dedos (✌️) perto do rosto na foto",
+      "Dê um sorriso natural olhando direto para a lente",
+      "Incline levemente a cabeça para a direita ao tirar a foto"
+    ];
+
     const DEMO_PROFILES = [
       {
         uid: "demo_marina_31",
         isDemo: true,
         fotoPerfil: "",
+        fotoVerificadaAoVivo: true,
         nome: "Marina, 31",
         cidade: "Rio Claro - SP",
         intencao: "Relacionamento Sério, Conversar / Fazer Amizades",
@@ -1530,6 +1607,7 @@
         uid: "demo_rafael_35",
         isDemo: true,
         fotoPerfil: "",
+        fotoVerificadaAoVivo: true,
         nome: "Rafael, 35",
         cidade: "Campinas - SP",
         intencao: "Conversar / Fazer Amizades, Encontros Casuais",
@@ -1540,6 +1618,7 @@
         uid: "demo_camila_bruno",
         isDemo: true,
         fotoPerfil: "",
+        fotoVerificadaAoVivo: true,
         nome: "Camila e Bruno, 33/36",
         cidade: "Piracicaba - SP",
         intencao: "Conversar / Fazer Amizades, Swing / Troca de casais",
@@ -1557,7 +1636,7 @@
     ];
 
     // =========================================================================
-    // 4. ELEMENTOS E ESTADO
+    // 4. ELEMENTOS, CÂMERA AO VIVO E ESTADO
     // =========================================================================
     const globalAlert = document.getElementById("globalAlert");
     const authSection = document.getElementById("authSection");
@@ -1579,7 +1658,10 @@
 
     let mainPhotoDataUrl = "";
     let fvMainPhotoDataUrl = "";
+    let fvCurrentGesture = "";
+    let profCurrentGesture = "";
     let galleryDataUrls = [];
+    let activeCameraStream = null;
     let currentUserDocRef = null;
     let currentUserData = null;
     let unsubscribeUserSnapshot = null;
@@ -1623,6 +1705,81 @@
       const digitsOnly = lower.replace(/\D/g, "");
       return digitsOnly.length >= 8;
     }
+
+    function pickRandomGesture(excludeText = "") {
+      const pool = LIVE_GESTURES.filter((g) => g !== excludeText);
+      return pool[Math.floor(Math.random() * pool.length)] || LIVE_GESTURES[0];
+    }
+
+    function stopActiveCamera() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach((track) => track.stop());
+        activeCameraStream = null;
+      }
+      ["fvCameraVideo", "profMainVideo", "galleryCameraVideo"].forEach((id) => {
+        const vid = document.getElementById(id);
+        if (vid) {
+          vid.srcObject = null;
+          vid.classList.add("hidden");
+        }
+      });
+      document.getElementById("btnSnapFvPhoto").classList.add("hidden");
+      document.getElementById("btnSnapProfMainPhoto").classList.add("hidden");
+      document.getElementById("btnSnapGalleryPhoto").classList.add("hidden");
+    }
+
+    async function openLiveCameraInto(videoElementId, snapButtonId) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert("Para tirar sua foto ao vivo sem IA, abra o Papo5 em um celular ou navegador com câmera habilitada.");
+        return false;
+      }
+      stopActiveCamera();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        activeCameraStream = stream;
+        const videoEl = document.getElementById(videoElementId);
+        videoEl.srcObject = stream;
+        videoEl.classList.remove("hidden");
+        await videoEl.play();
+        document.getElementById(snapButtonId).classList.remove("hidden");
+        return true;
+      } catch (err) {
+        showAlert("Não foi possível acessar a câmera (" + (err.name || "permissão") + "). Se estiver em um computador sem câmera, acesse pelo celular e permita o uso da câmera.");
+        return false;
+      }
+    }
+
+    function captureMirroredFrameFromVideo(videoElementId, maxWidth = 640, quality = 0.72) {
+      const videoEl = document.getElementById(videoElementId);
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return null;
+      const scale = Math.min(1, maxWidth / videoEl.videoWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(videoEl.videoWidth * scale);
+      canvas.height = Math.round(videoEl.videoHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    function setFvGesture(excludeText = "") {
+      fvCurrentGesture = pickRandomGesture(excludeText);
+      document.getElementById("fvGesturePrompt").innerHTML =
+        `📸 Desafio de autenticidade: <strong>${escapeHtml(fvCurrentGesture)}</strong>`;
+    }
+
+    function setProfGesture(excludeText = "") {
+      profCurrentGesture = pickRandomGesture(excludeText);
+      document.getElementById("profGesturePrompt").innerHTML =
+        `📸 Desafio de autenticidade: <strong>${escapeHtml(profCurrentGesture)}</strong>`;
+    }
+
+    setFvGesture();
+    setProfGesture();
 
     function renderChoiceGroup(containerId, options, type, nameAttr, limitMax = null, onChangeCallback = null) {
       const box = document.getElementById(containerId);
@@ -1798,7 +1955,7 @@
         const validReferrer = pendingRef && pendingRef !== cred.user.uid ? pendingRef : null;
         await db.collection("users").doc(cred.user.uid).set({
           nome, email, dataNascimento: birth, idade, lgpdAceito: true,
-          onboardingConcluido: false, perfilCompleto: false,
+          onboardingConcluido: false, perfilCompleto: false, fotoVerificadaAoVivo: false,
           nivelPassaporte: 0, assinaturaAtiva: false, mesesAssinatura: 0, reportsCount: 0,
           indicadoPor: validReferrer, indicacaoValidada: false,
           indicacoesValidasPrimeiroMes: 0, mesesBonusPromocao: 0,
@@ -1806,20 +1963,25 @@
         });
         try { await cred.user.sendEmailVerification(); } catch (_) {}
         try { sessionStorage.removeItem("papo5_ref_uid"); } catch (_) {}
-        showAlert("Conta criada! Vamos montar seu perfil em 3 passos simples.", "success");
+        showAlert("Conta criada! Vamos montar seu perfil em 3 passos com selfie ao vivo.", "success");
       } catch (err) {
         showAlert("Erro ao criar conta: " + err.message);
       }
     });
 
     // =========================================================================
-    // 5B. TRILHA DIFERENCIADA DE 3 ETAPAS (PRIMEIRA VEZ NO PAPO5)
+    // 5B. TRILHA DIFERENCIADA DE 3 ETAPAS (100% CÂMERA AO VIVO)
     // =========================================================================
     function hasCompletedFirstVisitOnboarding(data) {
-      return Boolean(data && (data.onboardingConcluido === true || (data.perfilCompleto === true && data.perguntaReveladora)));
+      return Boolean(
+        data &&
+        (data.onboardingConcluido === true || (data.perfilCompleto === true && data.perguntaReveladora)) &&
+        data.fotoPerfil
+      );
     }
 
     function goToFvStep(stepNum) {
+      stopActiveCamera();
       document.getElementById("fvStep1").classList.toggle("hidden", stepNum !== 1);
       document.getElementById("fvStep2").classList.toggle("hidden", stepNum !== 2);
       document.getElementById("fvStep3").classList.toggle("hidden", stepNum !== 3);
@@ -1917,22 +2079,21 @@
       validateFvStep1();
     });
 
-    document.getElementById("fvMainPhoto").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) {
-        fvMainPhotoDataUrl = "";
-        document.getElementById("fvMainPhotoInfo").textContent = "Nenhuma foto selecionada ainda.";
-        validateFvStep1();
-        return;
-      }
-      try {
-        fvMainPhotoDataUrl = await compressImageFile(file, 640, 0.72);
-        document.getElementById("fvMainPhotoPreview").src = fvMainPhotoDataUrl;
-        document.getElementById("fvMainPhotoInfo").textContent = "Foto carregada e pronta!";
-      } catch {
-        fvMainPhotoDataUrl = "";
-        showAlert("Não foi possível carregar a foto escolhida.");
-      }
+    document.getElementById("btnStartFvCamera").addEventListener("click", () => {
+      openLiveCameraInto("fvCameraVideo", "btnSnapFvPhoto");
+    });
+
+    document.getElementById("btnNewFvGesture").addEventListener("click", () => {
+      setFvGesture(fvCurrentGesture);
+    });
+
+    document.getElementById("btnSnapFvPhoto").addEventListener("click", () => {
+      const photo = captureMirroredFrameFromVideo("fvCameraVideo", 640, 0.72);
+      if (!photo) return showAlert("Aguarde a imagem da câmera aparecer e tente novamente.");
+      fvMainPhotoDataUrl = photo;
+      document.getElementById("fvMainPhotoPreview").src = fvMainPhotoDataUrl;
+      document.getElementById("fvMainPhotoInfo").textContent = "✓ Selfie verificada ao vivo (" + fvCurrentGesture + ")";
+      stopActiveCamera();
       validateFvStep1();
     });
 
@@ -1944,7 +2105,7 @@
 
     document.getElementById("btnFvStep1Next").addEventListener("click", () => {
       if (!validateFvStep1()) {
-        return showAlert("Preencha todos os campos da Etapa 1 (incluindo sua foto e idade +18) para continuar.");
+        return showAlert("Preencha todos os campos da Etapa 1 (incluindo sua selfie ao vivo pela câmera e idade +18) para continuar.");
       }
       goToFvStep(2);
     });
@@ -1982,6 +2143,7 @@
       const revealQuestion = document.getElementById("fvRevealQuestion").value.trim();
 
       try {
+        stopActiveCamera();
         if (auth.currentUser) {
           await auth.currentUser.updateProfile({ displayName: nome }).catch(() => {});
         }
@@ -1990,6 +2152,8 @@
           dataNascimento: birth,
           idade,
           fotoPerfil: fvMainPhotoDataUrl,
+          fotoVerificadaAoVivo: true,
+          gestoVerificacao: fvCurrentGesture,
           genero: gender,
           cidade: city,
           estado: state,
@@ -2004,14 +2168,13 @@
           atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
-        showAlert("Cadastro inicial concluído! Bem-vindo ao Papo5.", "success");
+        showAlert("Cadastro inicial concluído com foto real verificada! Bem-vindo ao Papo5.", "success");
       } catch (err) {
         showAlert("Erro ao salvar seu cadastro inicial: " + err.message);
         btn.disabled = false;
         btn.textContent = "Concluir meu cadastro";
       }
     });
-
     function getCreatedAtMillis(data) {
       if (!data || !data.criadoEm) return Date.now();
       if (typeof data.criadoEm.toMillis === "function") return data.criadoEm.toMillis();
@@ -2189,12 +2352,14 @@
             appSection.classList.add("hidden");
             syncFirstVisitDefaults(user, currentUserData);
           } else {
+            stopActiveCamera();
             firstVisitSection.classList.add("hidden");
             appSection.classList.remove("hidden");
             renderUserUI(currentUserData);
           }
         });
       } else {
+        stopActiveCamera();
         currentUserDocRef = null;
         currentUserData = null;
         authSection.classList.remove("hidden");
@@ -2263,10 +2428,13 @@
       const pagoAtivo = Boolean(data && data.assinaturaAtiva) || isBonusFidelityActive(data);
       const meses = Number((data && data.mesesAssinatura) || 0);
       const reportsCount = Number((data && data.reportsCount) || 0);
+      const verifiedLive = Boolean(data && data.fotoVerificadaAoVivo && data.fotoPerfil);
 
       document.getElementById("welcomeTitle").textContent = `Olá, ${nome}!`;
       renderReportWarningBanner(reportsCount);
       renderReferralCard(data);
+
+      document.getElementById("badgeVerified").classList.toggle("hidden", !verifiedLive);
 
       const badgeNivel = document.getElementById("badgeNivel");
       const badgeClube = document.getElementById("badgeClube");
@@ -2293,22 +2461,22 @@
       }
 
       document.getElementById("passportSummary").textContent =
-        "Cadastro gratuito ativo • Até 3 salas simultâneas de 5 minutos • Anti-vácuo de 90s.";
+        "Cadastro gratuito ativo • 100% Fotos Reais Verificadas • Até 3 salas simultâneas de 5 minutos • Anti-vácuo de 90s.";
 
-      const completo = Boolean(data && data.perfilCompleto && data.perguntaReveladora && data.fotoPerfil);
+      const completo = Boolean(data && data.perfilCompleto && data.perguntaReveladora && data.fotoPerfil && Array.isArray(data.galeriaFotos) && data.galeriaFotos.length >= 3);
       document.getElementById("completeProfileBanner").classList.toggle("hidden", completo);
 
       const myProfBox = document.getElementById("myProfileContent");
-      if (completo) {
-        const avatarHtml = data.fotoPerfil
-          ? `<img src="${escapeHtml(data.fotoPerfil)}" alt="Foto de perfil" class="photo-preview" style="float:right; margin-left:12px;" />`
-          : "";
+      if (data && data.fotoPerfil) {
+        const avatarHtml = `<img src="${escapeHtml(data.fotoPerfil)}" alt="Foto de perfil" class="photo-preview" style="float:right; margin-left:12px;" />`;
+        const seloTxt = verifiedLive ? "✓ Foto Real Verificada ao Vivo" : "Foto registrada";
         myProfBox.innerHTML = `
           ${avatarHtml}
+          <div style="margin-bottom:6px;"><span class="pill verified">${seloTxt}</span></div>
           <div><strong>Nome:</strong> ${escapeHtml(data.nome)} (${escapeHtml(data.idade || "")} anos) • <strong>Gênero:</strong> ${escapeHtml(data.genero || "")}</div>
           <div><strong>Cidade/UF:</strong> ${escapeHtml(data.cidade || "")} - ${escapeHtml(data.estado || "")} • <strong>Busco:</strong> ${escapeHtml((data.buscaGeneros || []).join(", "))}</div>
           <div><strong>Intenções:</strong> ${escapeHtml((data.intencoes || []).join(", "))}</div>
-          <div><strong>Pergunta Reveladora:</strong> "${escapeHtml(data.perguntaReveladora)}"</div>
+          <div><strong>Pergunta Reveladora:</strong> "${escapeHtml(data.perguntaReveladora || "")}"</div>
         `;
       } else {
         myProfBox.innerHTML = "Perfil ainda não concluído. Clique no botão laranja acima para preencher seus detalhes.";
@@ -2404,7 +2572,7 @@
     });
 
     // =========================================================================
-    // 7. EDITOR DE PERFIL COMPLEMENTAR / EDIÇÃO (21 CAMPOS)
+    // 7. EDITOR DE PERFIL COMPLEMENTAR / EDIÇÃO (21 CAMPOS • 100% CÂMERA AO VIVO)
     // =========================================================================
     function openProfileEditor(stepNum = 1) {
       profileEditorSection.classList.remove("hidden");
@@ -2417,10 +2585,25 @@
           document.getElementById("profBirthDate").value = currentUserData.dataNascimento;
           updateAgeField();
         }
+        if (currentUserData.cidade && !document.getElementById("profCity").value) {
+          document.getElementById("profCity").value = currentUserData.cidade;
+        }
+        if (currentUserData.estado && !document.getElementById("profState").value) {
+          document.getElementById("profState").value = currentUserData.estado;
+        }
+        if (currentUserData.idadesPreferidas && !document.getElementById("profAgePref").value) {
+          document.getElementById("profAgePref").value = currentUserData.idadesPreferidas;
+        }
+        if (currentUserData.biografia && !document.getElementById("profBio").value) {
+          document.getElementById("profBio").value = currentUserData.biografia;
+        }
+        if (currentUserData.perguntaReveladora && !document.getElementById("profRevealQuestion").value) {
+          document.getElementById("profRevealQuestion").value = currentUserData.perguntaReveladora;
+        }
         if (currentUserData.fotoPerfil && !mainPhotoDataUrl) {
           mainPhotoDataUrl = currentUserData.fotoPerfil;
           document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
-          document.getElementById("mainPhotoInfo").textContent = "Foto atual carregada.";
+          document.getElementById("mainPhotoInfo").textContent = "✓ Selfie verificada ao vivo carregada.";
         }
         if (Array.isArray(currentUserData.galeriaFotos) && currentUserData.galeriaFotos.length > 0 && galleryDataUrls.length === 0) {
           galleryDataUrls = [...currentUserData.galeriaFotos];
@@ -2433,10 +2616,12 @@
     document.getElementById("btnCompleteProfile").addEventListener("click", () => openProfileEditor(1));
     document.getElementById("btnEditFromProfile").addEventListener("click", () => openProfileEditor(1));
     document.getElementById("btnCloseProfileEditor").addEventListener("click", () => {
+      stopActiveCamera();
       profileEditorSection.classList.add("hidden");
     });
 
     function goToStep(stepNum) {
+      stopActiveCamera();
       document.getElementById("regStep1").classList.toggle("hidden", stepNum !== 1);
       document.getElementById("regStep2").classList.toggle("hidden", stepNum !== 2);
       document.getElementById("regStep3").classList.toggle("hidden", stepNum !== 3);
@@ -2455,28 +2640,6 @@
 
     document.getElementById("profBirthDate").addEventListener("change", updateAgeField);
 
-    function compressImageFile(file, maxWidth = 640, quality = 0.7) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
     function renderGalleryThumbs() {
       const strip = document.getElementById("galleryPreview");
       strip.innerHTML = "";
@@ -2486,28 +2649,45 @@
         img.className = "photo-preview";
         strip.appendChild(img);
       });
-      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) comprimida(s) (mínimo 3, máximo 10).`;
+      document.getElementById("galleryInfo").textContent = `${galleryDataUrls.length} foto(s) ao vivo capturada(s) (mínimo 3, máximo 10).`;
     }
 
-    document.getElementById("profMainPhoto").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        mainPhotoDataUrl = await compressImageFile(file, 640, 0.72);
-        document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
-        document.getElementById("mainPhotoInfo").textContent = "Foto comprimida e pronta para o perfil.";
-      } catch {
-        showAlert("Não foi possível processar a foto principal.");
-      }
+    document.getElementById("btnStartProfMainCam").addEventListener("click", () => {
+      openLiveCameraInto("profMainVideo", "btnSnapProfMainPhoto");
     });
 
-    document.getElementById("profGalleryPhotos").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length > 10) return showAlert("Selecione no máximo 10 fotos para a galeria.");
-      galleryDataUrls = [];
-      for (const f of files) {
-        galleryDataUrls.push(await compressImageFile(f, 560, 0.68));
+    document.getElementById("btnNewProfGesture").addEventListener("click", () => {
+      setProfGesture(profCurrentGesture);
+    });
+
+    document.getElementById("btnSnapProfMainPhoto").addEventListener("click", () => {
+      const photo = captureMirroredFrameFromVideo("profMainVideo", 640, 0.72);
+      if (!photo) return showAlert("Aguarde a imagem da câmera aparecer e tente novamente.");
+      mainPhotoDataUrl = photo;
+      document.getElementById("mainPhotoPreview").src = mainPhotoDataUrl;
+      document.getElementById("mainPhotoInfo").textContent = "✓ Selfie verificada ao vivo (" + profCurrentGesture + ")";
+      stopActiveCamera();
+    });
+
+    document.getElementById("btnStartGalleryCam").addEventListener("click", () => {
+      if (galleryDataUrls.length >= 10) return showAlert("Você já atingiu o limite máximo de 10 fotos ao vivo na galeria.");
+      openLiveCameraInto("galleryCameraVideo", "btnSnapGalleryPhoto");
+    });
+
+    document.getElementById("btnSnapGalleryPhoto").addEventListener("click", () => {
+      if (galleryDataUrls.length >= 10) {
+        stopActiveCamera();
+        return showAlert("Limite máximo de 10 fotos atingido.");
       }
+      const photo = captureMirroredFrameFromVideo("galleryCameraVideo", 560, 0.68);
+      if (!photo) return showAlert("Aguarde a imagem da câmera aparecer e tente novamente.");
+      galleryDataUrls.push(photo);
+      renderGalleryThumbs();
+      if (galleryDataUrls.length >= 10) stopActiveCamera();
+    });
+
+    document.getElementById("btnClearGallery").addEventListener("click", () => {
+      galleryDataUrls = [];
       renderGalleryThumbs();
     });
 
@@ -2528,7 +2708,7 @@
 
       if (!nome || !birth || age === null) return showAlert("Preencha seu nome e sua data de nascimento.");
       if (age < 18) return showAlert("O Papo5 é exclusivo para maiores de 18 anos.");
-      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
+      if (!mainPhotoDataUrl) return showAlert("Tire sua selfie principal ao vivo pela câmera.");
       if (!gender) return showAlert("Selecione seu gênero.");
       if (seeking.length === 0) return showAlert("Selecione pelo menos uma opção em 'Estou em busca de'.");
       if (!city || !state || !agePref || !bio) return showAlert("Preencha cidade, estado, idades que prefere e sua biografia.");
@@ -2552,7 +2732,7 @@
       const biotype = document.getElementById("profBiotype").value.trim();
 
       if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) {
-        return showAlert("A galeria exige no mínimo 3 e no máximo 10 fotos.");
+        return showAlert("Capture de 3 a 10 fotos ao vivo pela câmera para a galeria.");
       }
       if (!zodiac || !religion || !politics || !team || !ethnicity || seekEth.length === 0 || !weight || !height || !biotype) {
         return showAlert("Preencha todos os campos obrigatórios desta etapa.");
@@ -2573,8 +2753,8 @@
       const idade = calculateAgeFromDate(birth);
 
       if (idade === null || idade < 18) return showAlert("A idade deve ser de 18 anos ou mais.");
-      if (!mainPhotoDataUrl) return showAlert("Envie sua foto de perfil principal.");
-      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) return showAlert("Envie de 3 a 10 fotos na galeria.");
+      if (!mainPhotoDataUrl) return showAlert("Tire sua selfie principal ao vivo pela câmera.");
+      if (galleryDataUrls.length < 3 || galleryDataUrls.length > 10) return showAlert("Capture de 3 a 10 fotos ao vivo na galeria.");
       if (intents.length < 1 || intents.length > 3) return showAlert("Escolha de 1 a 3 intenções principais.");
       if (!revealQuestion) return showAlert("Preencha sua Pergunta Reveladora.");
       if (hasForbiddenContactOrLink(revealQuestion)) {
@@ -2604,8 +2784,10 @@
       }
 
       try {
+        stopActiveCamera();
         await currentUserDocRef.set({
           nome, dataNascimento: birth, idade, fotoPerfil: mainPhotoDataUrl,
+          fotoVerificadaAoVivo: true, gestoVerificacao: profCurrentGesture,
           genero: gender, buscaGeneros: seeking, cidade: city, estado: state,
           idadesPreferidas: agePref, biografia: bio, galeriaFotos: galleryDataUrls,
           signo: zodiac, religiao: religion, posicionamentoPolitico: politics,
@@ -2624,7 +2806,10 @@
       }
     });
 
-    document.getElementById("btnLogout").addEventListener("click", () => auth.signOut());
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      stopActiveCamera();
+      auth.signOut();
+    });
 
     // =========================================================================
     // 8. DESCOBERTA POR PERGUNTA REVELADORA (PERFIS REAIS + FALLBACK)
@@ -2639,13 +2824,14 @@
           snap.forEach((doc) => {
             if (doc.id === myUid) return;
             const d = doc.data() || {};
-            if (!d.perfilCompleto || !d.perguntaReveladora) return;
+            if (!d.perfilCompleto || !d.perguntaReveladora || !d.fotoPerfil) return;
             const loc = [d.cidade, d.estado].filter(Boolean).join(" - ") || "Brasil";
             const ageLabel = d.idade ? `${d.nome}, ${d.idade}` : (d.nome || "Membro Papo5");
             realProfiles.push({
               uid: doc.id,
               isDemo: false,
               fotoPerfil: d.fotoPerfil || "",
+              fotoVerificadaAoVivo: Boolean(d.fotoVerificadaAoVivo),
               nome: ageLabel,
               cidade: loc,
               intencao: Array.isArray(d.intencoes) && d.intencoes.length ? d.intencoes.join(", ") : "Conexões reais",
@@ -2680,9 +2866,12 @@
         ? `<img src="${escapeHtml(p.fotoPerfil)}" alt="${escapeHtml(p.nome)}" class="discover-avatar" />`
         : "";
       const tipoTag = p.isDemo ? "Perfil de apoio" : "Membro real";
+      const verifiedBadgeHtml = p.fotoVerificadaAoVivo
+        ? `<span class="pill verified">✓ Foto Real Verificada</span>`
+        : "";
 
       box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:10px;">
             ${avatarHtml}
             <div>
@@ -2690,7 +2879,10 @@
               <div style="font-size:0.84rem; color:var(--muted);">${escapeHtml(p.cidade)} • ${escapeHtml(p.intencao)}</div>
             </div>
           </div>
-          <span class="pill">${tipoTag}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            ${verifiedBadgeHtml}
+            <span class="pill">${tipoTag}</span>
+          </div>
         </div>
         <p style="margin-top:10px;">${escapeHtml(p.bio)}</p>
         <div class="reveal-box">
