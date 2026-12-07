@@ -1,7 +1,9 @@
 {
-  "name": "papo5-webhook",
+  "name": "papo5",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "firebase-admin": "^12.7.0"
+    "firebase-admin": "^12.7.0",
+    "nodemailer": "^6.9.16"
   }
 }
