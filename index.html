@@ -851,6 +851,39 @@
       .btn { width: 100%; }
       .user-bar .btn, .header-actions .btn, .rooms-bar .room-chip, .chat-header .btn, .verify-banner .btn, .camera-capture-box .btn { width: auto; }
     }
+    .papo5-no-capture {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .papo5-no-capture img {
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    .papo5-blur-guard {
+      filter: blur(12px) !important;
+      transition: filter 0.12s ease;
+    }
+    #papo5PrivacyWatermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 0.08;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 36px;
+      padding: 24px;
+      transform: rotate(-22deg);
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
