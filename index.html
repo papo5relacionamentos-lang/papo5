@@ -2415,6 +2415,96 @@
         }
       } catch (_) {}
     }
+
+    // =========================================================================
+    // 5D. CONTADOR OCULTO ATÉ 10.000 + POP-UP PÓS-CADASTRO (1-500 VS 501+)
+    // =========================================================================
+    function buildWelcomeMilestoneMessage(memberNumber) {
+      const n = Number(memberNumber) || 1;
+      if (n <= 500) {
+        return `Parabéns! Você é o cadastro de nº ${n} do Papo5. Como parte dos nossos 500 primeiros cadastros, você ganha 1 mês grátis com todos os recursos liberados. E se você convidar 30 amigos que concluírem o cadastro pelo seu link, você ganha mais 1 mês grátis!`;
+      }
+      return `Parabéns! Você é o cadastro de nº ${n} do Papo5. Quer ganhar 1 mês grátis com todos os recursos liberados? Convide 30 amigos pelo seu link de convite e, assim que eles concluírem o cadastro, seu mês gratuito será liberado!`;
+    }
+
+    function openWelcomeMilestoneModal(memberNumber) {
+      const modal = document.getElementById("welcomeMilestoneModal");
+      const textEl = document.getElementById("welcomeMilestoneText");
+      const closeBtn = document.getElementById("closeWelcomeMilestoneBtn");
+      if (!modal || !textEl) return;
+
+      textEl.textContent = buildWelcomeMilestoneMessage(memberNumber);
+      modal.classList.remove("hidden");
+
+      if (closeBtn && !closeBtn.dataset.bound) {
+        closeBtn.dataset.bound = "1";
+        closeBtn.addEventListener("click", () => {
+          modal.classList.add("hidden");
+        });
+      }
+    }
+
+    async function setupMemberCounterAndWelcome(user) {
+      if (!user || !user.uid) return;
+      const counterRef = db.collection("stats").doc("registrations");
+      const userRef = db.collection("users").doc(user.uid);
+      const boxEl = document.getElementById("publicMemberCounterBox");
+      const valEl = document.getElementById("publicMemberCounterValue");
+
+      try {
+        const counterSnap = await counterRef.get();
+        const totalUsers = counterSnap.exists ? Number(counterSnap.data().totalUsers || 0) : 0;
+        if (boxEl && valEl) {
+          if (totalUsers >= 10000) {
+            valEl.textContent = totalUsers.toLocaleString("pt-BR");
+            boxEl.classList.remove("hidden");
+          } else {
+            boxEl.classList.add("hidden");
+          }
+        }
+
+        const userSnap = await userRef.get();
+        const userData = userSnap.exists ? (userSnap.data() || {}) : {};
+        const seenStorageKey = "papo5_welcome_seen_" + user.uid;
+
+        let alreadySeen = false;
+        try {
+          alreadySeen = localStorage.getItem(seenStorageKey) === "1";
+        } catch (_) {}
+
+        if (typeof userData.numeroCadastro === "number" && userData.numeroCadastro > 0) {
+          if (!alreadySeen) {
+            try { localStorage.setItem(seenStorageKey, "1"); } catch (_) {}
+            openWelcomeMilestoneModal(userData.numeroCadastro);
+          }
+          return;
+        }
+
+        const assignedNumber = await db.runTransaction(async (tx) => {
+          const freshCounter = await tx.get(counterRef);
+          const currentTotal = freshCounter.exists ? Number(freshCounter.data().totalUsers || 0) : 0;
+          const nextNumber = currentTotal + 1;
+
+          tx.set(counterRef, { totalUsers: nextNumber }, { merge: true });
+
+          const userPatch = {
+            numeroCadastro: nextNumber,
+            cadastroNumeradoEm: firebase.firestore.FieldValue.serverTimestamp()
+          };
+
+          if (nextNumber <= 500) {
+            userPatch.bonusPioneiro500Meses = 1;
+            userPatch.assinaturaAtiva = true;
+          }
+
+          tx.set(userRef, userPatch, { merge: true });
+          return nextNumber;
+        });
+
+        try { localStorage.setItem(seenStorageKey, "1"); } catch (_) {}
+        openWelcomeMilestoneModal(assignedNumber);
+      } catch (_) {}
+    }
     // =========================================================================
     // 6. SESSÃO, PERFIL, DENÚNCIAS E EXCLUSÃO LGPD
     // =========================================================================
@@ -2430,6 +2520,7 @@
         renderEmailVerificationBanner(user);
         startDiscoverListener(user.uid);
 checkAndNotifyNewDevice(user);
+        setupMemberCounterAndWelcome(user);
         currentUserDocRef = db.collection("users").doc(user.uid);
         unsubscribeUserSnapshot = currentUserDocRef.onSnapshot(async (snap) => {
           if (!snap.exists) {
