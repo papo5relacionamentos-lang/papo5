@@ -1136,6 +1136,7 @@
 
       <!-- AVISO DE DENÚNCIAS DENTRO DO APLICATIVO (1ª OU 2ª DENÚNCIA) -->
       <div id="reportWarningBanner" class="report-warning-banner hidden"></div>
+      <div id="newDeviceAlertBanner" class="alert error hidden" style="margin-bottom:14px;"></div>
 
       <section class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -2314,7 +2315,96 @@
         showAlert("Link de convite copiado!", "success");
       }
     });
+// =========================================================================
+    // 5C. PROTEÇÃO DE CONTA: ALERTA DE NOVO DISPOSITIVO / IP
+    // =========================================================================
+    function getOrCreateLocalDeviceId() {
+      try {
+        let id = localStorage.getItem("papo5_device_id");
+        if (!id) {
+          id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("papo5_device_id", id);
+        }
+        return id;
+      } catch (_) {
+        return "dev_session_" + Math.random().toString(36).slice(2, 10);
+      }
+    }
 
+    function getDeviceReadableLabel() {
+      const ua = navigator.userAgent || "";
+      let os = "Sistema desconhecido";
+      if (/Android/i.test(ua)) os = "Android";
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = "iPhone / iPad";
+      else if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Mac OS X/i.test(ua)) os = "Mac";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      let browser = "Navegador";
+      if (/Edg\//i.test(ua)) browser = "Microsoft Edge";
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = "Google Chrome";
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
+      else if (/Firefox\//i.test(ua)) browser = "Mozilla Firefox";
+
+      return `${browser} no ${os}`;
+    }
+
+    async function checkAndNotifyNewDevice(user) {
+      if (!user || !user.uid || !user.email) return;
+      const sessionGuardKey = "papo5_sec_checked_" + user.uid;
+      try {
+        if (sessionStorage.getItem(sessionGuardKey) === "1") return;
+        sessionStorage.setItem(sessionGuardKey, "1");
+      } catch (_) {}
+
+      const deviceId = getOrCreateLocalDeviceId();
+      const deviceLabel = getDeviceReadableLabel();
+      const userRef = db.collection("users").doc(user.uid);
+
+      try {
+        const snap = await userRef.get();
+        const data = snap.exists ? (snap.data() || {}) : {};
+        const knownDevices = Array.isArray(data.knownDevices) ? data.knownDevices : [];
+        const isFirstDeviceEver = knownDevices.length === 0;
+        const isKnown = knownDevices.includes(deviceId);
+
+        if (isFirstDeviceEver || isKnown) {
+          await userRef.set({
+            knownDevices: firebase.firestore.FieldValue.arrayUnion(deviceId),
+            lastDeviceLabel: deviceLabel,
+            lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          return;
+        }
+
+        const userName = data.nome || user.displayName || "Membro Papo5";
+        const resp = await fetch("/api/security-alert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.email,
+            userName,
+            deviceLabel,
+            reason: "Novo dispositivo ou navegador detectado"
+          })
+        });
+
+        const result = await resp.json().catch(() => ({}));
+        await userRef.set({
+          knownDevices: firebase.firestore.FieldValue.arrayUnion(deviceId),
+          lastDeviceLabel: deviceLabel,
+          lastSecurityAlertAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastSecurityAlertIp: result.ip || "",
+          lastSecurityAlertLocation: result.location || ""
+        }, { merge: true });
+
+        const banner = document.getElementById("newDeviceAlertBanner");
+        if (banner) {
+          banner.innerHTML = `🛡️ <strong>Alerta de Segurança:</strong> Detectamos este acesso em um novo dispositivo (<strong>${escapeHtml(deviceLabel)}</strong>${result.ip ? ` • IP: ${escapeHtml(result.ip)}` : ""}). Enviamos um aviso para <strong>${escapeHtml(user.email)}</strong>. Se não foi você, redefina sua senha imediatamente.`;
+          banner.classList.remove("hidden");
+        }
+      } catch (_) {}
+    }
     // =========================================================================
     // 6. SESSÃO, PERFIL, DENÚNCIAS E EXCLUSÃO LGPD
     // =========================================================================
@@ -2329,7 +2419,7 @@
         document.getElementById("userEmailDisplay").textContent = user.email;
         renderEmailVerificationBanner(user);
         startDiscoverListener(user.uid);
-
+checkAndNotifyNewDevice(user);
         currentUserDocRef = db.collection("users").doc(user.uid);
         unsubscribeUserSnapshot = currentUserDocRef.onSnapshot(async (snap) => {
           if (!snap.exists) {
