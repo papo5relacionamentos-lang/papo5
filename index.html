@@ -2538,6 +2538,79 @@
         openWelcomeMilestoneModal(assignedNumber);
       } catch (_) {}
     }
+
+    // =========================================================================
+    // 5E. CAMADA DE DISSUASÃO CONTRA CAPTURA DE TELA E MARCA D'ÁGUA
+    // =========================================================================
+    function renderPrivacyWatermark(user) {
+      if (!user || !user.uid) return;
+      let wm = document.getElementById("papo5PrivacyWatermark");
+      if (!wm) {
+        wm = document.createElement("div");
+        wm.id = "papo5PrivacyWatermark";
+        wm.setAttribute("aria-hidden", "true");
+        document.body.appendChild(wm);
+      }
+      const label = `PAPO5 • ${user.email || user.uid} • ID ${user.uid.slice(0, 8)}`;
+      wm.innerHTML = Array.from({ length: 18 }, () => `<span>${label}</span>`).join("");
+    }
+
+    function triggerTemporaryBlurGuard(durationMs = 1400) {
+      document.body.classList.add("papo5-blur-guard");
+      window.clearTimeout(window.__papo5BlurTimer);
+      window.__papo5BlurTimer = window.setTimeout(() => {
+        document.body.classList.remove("papo5-blur-guard");
+      }, durationMs);
+    }
+
+    function setupScreenCaptureGuard(user) {
+      document.body.classList.add("papo5-no-capture");
+      if (user) {
+        renderPrivacyWatermark(user);
+      }
+
+      if (window.__papo5CaptureGuardBound) return;
+      window.__papo5CaptureGuardBound = true;
+
+      document.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+      });
+
+      document.addEventListener("dragstart", (e) => {
+        if (e.target && e.target.tagName === "IMG") {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toLowerCase();
+        const isPrintScreen = e.key === "PrintScreen" || e.code === "PrintScreen" || e.keyCode === 44;
+        const isBlockedCombo =
+          (e.ctrlKey || e.metaKey) &&
+          (["p", "s", "u"].includes(key) || (e.shiftKey && ["i", "j", "c"].includes(key)));
+
+        if (isPrintScreen || isBlockedCombo) {
+          e.preventDefault();
+          triggerTemporaryBlurGuard(1600);
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "PrintScreen" || e.code === "PrintScreen" || e.keyCode === 44) {
+          triggerTemporaryBlurGuard(1600);
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          document.body.classList.add("papo5-blur-guard");
+        } else {
+          window.setTimeout(() => {
+            document.body.classList.remove("papo5-blur-guard");
+          }, 250);
+        }
+      });
+    }
     // =========================================================================
     // 6. SESSÃO, PERFIL, DENÚNCIAS E EXCLUSÃO LGPD
     // =========================================================================
@@ -2554,6 +2627,7 @@
         startDiscoverListener(user.uid);
 checkAndNotifyNewDevice(user);
         setupMemberCounterAndWelcome(user);
+        setupScreenCaptureGuard(user);
         currentUserDocRef = db.collection("users").doc(user.uid);
         unsubscribeUserSnapshot = currentUserDocRef.onSnapshot(async (snap) => {
           if (!snap.exists) {
